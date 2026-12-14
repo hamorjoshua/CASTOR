@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = `castor:${scope}:`;
-const cacheName = prefix + '5a86d5b7a8d8';
-const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/index-D8v_xx6K.css","assets/index-BVhrETsA.js"].map((path) => new URL(path, scope).href);
+const cacheName = prefix + '345e0efec2ac';
+const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/signal-DriY35ch.svg","assets/index-CLg_XwhA.css","assets/index-kiPfRueB.js"].map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', (event) => {
