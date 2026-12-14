@@ -14,3 +14,31 @@ h1,h2,p,dl,dd{margin:0}h1{font-size:clamp(26px,7.5vw,37px);letter-spacing:-.067e
 .piece{position:relative;display:inline-block;width:1em;height:1em;flex:none;font-style:normal;pointer-events:none}.piece.anchor,.piece.vessel{background:var(--strong);border-radius:2px}.piece.goal{border:.14em solid var(--target);border-radius:50%}.piece.threat,.piece.scar{background:var(--ink);clip-path:polygon(50% 0,100% 90%,0 90%)}.piece.scar{background:var(--target)}.piece.wall{background:repeating-linear-gradient(135deg,var(--neutral) 0 2px,transparent 2px 5px);border:1px solid var(--neutral)}.piece.charge{background:var(--strong);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}.piece.dormant{opacity:.35}.piece.lock{background:var(--ink);clip-path:polygon(0 15%,100% 15%,100% 35%,0 35%,0 65%,100% 65%,100% 85%,0 85%)}.piece.vessel{width:.72em;height:.72em;outline:2px solid var(--paper);outline-offset:1px;z-index:2}.occupied>.piece:first-child:not(.vessel){position:absolute;top:8%;left:8%;font-size:.43em}.piece-label{position:absolute;right:4px;top:2px;font-size:10px;color:var(--quiet)}.path{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 dialog{background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:10px;padding:22px;width:min(92vw,416px);max-height:85dvh;overflow:auto}dialog::backdrop{background:rgba(10,17,23,.62)}dialog p{margin:12px 0;line-height:1.45;font-size:15px}dialog strong{color:var(--accent)}.dialog-actions{margin-top:18px;flex-wrap:wrap}#game-update{position:fixed;bottom:8px;right:8px;background:var(--paper);z-index:8}
 @media(max-height:690px){#app{gap:5px}.stats{padding:5px 0}.arena,.control{gap:4px}.tools{padding-top:4px}.message{min-height:2.65em;font-size:13px}.actions button{min-height:44px}}
+
+.castor { --paper:#101922; --face:#17252e; --line:#3c505a; --strong:#9de6cc; --ghost:#28463f; }
+.castor header { position:relative; min-height:64px; isolation:isolate; }
+.castor header:after { content:''; flex:1; height:52px; max-width:108px; background:url('./art/signal.svg') center/contain no-repeat; opacity:.95; }
+.castor .guide { order:1; }
+.castor h1 { letter-spacing:-.07em; }
+.castor .stats { padding:12px 0; border-top:1px solid #79988e; border-bottom:1px solid var(--line); }
+.castor .stats dt,.castor .boardbar { font-size:10px; text-transform:uppercase; letter-spacing:.12em; }
+.castor .stats dd { font-weight:700; }
+.castor .stats div:nth-child(2) dd { color:var(--strong); }
+.castor .grid { background:#32444b; border:1px solid #75908e; box-shadow:0 0 0 4px #15232d,0 0 0 5px #42565d; width:min(calc(100cqw - 12px),calc(100cqh - 12px),386px); }
+.castor .cell { background:radial-gradient(ellipse at center,#192c33,#17252f 77%); font-size:clamp(27px,8.4cqw,38px); }
+.castor .cell.potential { background:linear-gradient(145deg,#28493e,#172c32);box-shadow:inset 0 0 0 1.5px #9be4c9; }
+.castor .cell.empty:after { background:#657d82; width:2px;height:2px; }
+.castor .cell.blocked { background:repeating-linear-gradient(135deg,#1e303b 0 1px,#15222c 1px 6px); }
+.castor .piece.wall { background:none; border:1px solid #779099; width:.8em;height:.8em; transform:rotate(45deg); }
+.castor .piece.wall:before,.castor .piece.wall:after { content:''; position:absolute; left:49%; top:10%; height:80%; width:1px; background:#779099; transform:rotate(45deg); }
+.castor .piece.wall:after { transform:rotate(-45deg); }
+.castor .piece.goal { border:2px solid #ffbf8d; background:radial-gradient(circle,#ffd1a6 0 10%,transparent 12% 48%,#dba77f 50% 54%,transparent 56%); }
+.castor .piece.vessel { width:.83em; height:.83em; border-radius:4px; outline:1px solid #9fe7d0; outline-offset:3px; border:3px solid #a8edd7; background:linear-gradient(135deg,#e3fff2 0 44%,#6dc9ad 45% 57%,#276c62 58%);box-shadow:0 0 10px #98e4c844; }
+.castor .piece.charge { background:linear-gradient(135deg,#a5eed2 0 44%,#396f68 45% 52%,#8adcbf 53%); }
+.castor .piece.scar { background:repeating-linear-gradient(0deg,#e89467 0 2px,#202d36 2px 3px); }
+.castor .legend .piece { font-size:15px; }
+.castor .legend .vessel { transform:scale(.78); }
+.castor .message { border-left:2px solid var(--target);padding-left:10px; }
+.castor .actions .primary { background:var(--strong);color:#11231e; border-color:var(--strong); }
+.castor .path { z-index:2; }
+@media(max-height:700px){.castor header{min-height:44px}.castor .stats{padding:5px 0}}
