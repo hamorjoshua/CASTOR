@@ -1,2 +1,0 @@
-# CASTOR
-Adversarial Symbiosis
