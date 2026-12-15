@@ -1,14 +1,14 @@
 {
-  "name": "Symbiosis",
-  "short_name": "Symbiosis",
-  "description": "Share one vessel and its energy with a predictable opponent.",
+  "name": "Two Consuls",
+  "short_name": "Two Consuls",
+  "description": "Share command of one army. Secure four towns in a twelve-day campaign.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#151c24",
-  "background_color": "#151c24",
+  "theme_color": "#f3e4c5",
+  "background_color": "#f3e4c5",
   "icons": [
     {
       "src": "./icons/192.png",

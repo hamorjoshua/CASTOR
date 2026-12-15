@@ -1,0 +1,519 @@
+@font-face {
+  font-family: Cinzel;
+  src: url('./fonts/cinzel.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif';
+  src: url('./fonts/source-serif-4.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif';
+  src: url('./fonts/source-serif-4-italic.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+body.castor {
+  --ink: #342519;
+  --quiet: #675139;
+  --line: #a58a60;
+  --paper: #fbefcf;
+  --accent: #872c1e;
+  --target: #125478;
+  --olive: #394931;
+  --display: Cinzel, Georgia, serif;
+  --margin: clamp(10px, 3.4vw, 26px);
+  --top: max(0px, env(safe-area-inset-top));
+  --bottom: max(0px, env(safe-area-inset-bottom));
+  --height: calc(100dvh - var(--top) - var(--bottom));
+  background: #f2e2c3 url('./art/atlas.webp') center / 100% 100% no-repeat;
+  font: 17px/1.35 'Source Serif', Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.castor #app {
+  width: 100%;
+  height: 100dvh;
+  padding: var(--top) var(--margin) var(--bottom);
+  border: 0;
+  background: transparent;
+  overflow-y: auto;
+  gap: 0;
+}
+.castor #app > * { flex: none; width: min(100%, 500px); margin-inline: auto; }
+.castor .icon { width: 1.22em; height: 1.22em; flex: none; }
+.castor .sr-only, .castor nav span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.castor button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48em;
+  padding: 0 .7em;
+  border-radius: 4px;
+  border-color: #94734e;
+  background: #fff6db77;
+  font-weight: 600;
+  box-shadow: 0 1px 2px #59351726, inset 0 0 0 2px #fff5d748;
+}
+.castor button.primary, .castor button[aria-pressed=true] {
+  background: linear-gradient(#973626, #7c2118);
+  border-color: #68190e;
+  color: #fff5db;
+  box-shadow: inset 0 0 0 2px #ffffff13, inset 0 0 0 3px #f4d5a157, 0 2px 3px #572b143b;
+}
+.castor button[aria-pressed=true] {
+  background: linear-gradient(#4a5d3c, #36472e);
+  border-color: #273321;
+}
+.castor button:disabled { opacity: .56; }
+.castor button:active:enabled { filter: brightness(.9); }
+
+.castor header {
+  position: relative;
+  min-height: 54px;
+  border-bottom: 3px double var(--line);
+}
+.castor h1 {
+  display: flex;
+  gap: .35em;
+  align-items: center;
+  font: 700 clamp(17px, 5.3vw, 27px)/1 var(--display);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.castor h1::before {
+  content: '';
+  width: 1.7em;
+  height: 1.65em;
+  background: url('./art/seal.svg') center / contain no-repeat;
+}
+.castor nav { display: flex; }
+.castor nav button, .castor .dismiss {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font-size: 17px;
+}
+.castor nav .icon { width: 22px; height: 22px; }
+
+.castor .campaign {
+  --gap: clamp(6px, 1.2dvh, 14px);
+  margin-block: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding-block: var(--gap);
+}
+.castor .day, .castor .day h2, .castor .resources dt, .castor .map-key,
+.castor .map-key span, .castor .forecast, .castor .stores, .castor .verdict,
+.castor .choices, .castor .cost, .castor .seal {
+  display: flex;
+  align-items: center;
+}
+.castor .day { justify-content: space-between; }
+.castor h2, .castor h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0; margin: 0; }
+.castor .day h2 { gap: .25em; font-size: 22px; line-height: 1.2; }
+.castor .sun { color: #985c1f; }
+.castor .day small { color: var(--quiet); font-size: .68em; font-weight: 600; }
+.castor .day span {
+  font: 700 12px var(--display);
+  color: var(--olive);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.castor .objective { font-size: 15px; margin: 3px 0 7px; }
+.castor .resources {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px 0;
+  border-block: 1px solid var(--line);
+}
+.castor .resources div { text-align: center; }
+.castor .resources div + div { border-left: 1px solid #a58a60ac; }
+.castor .resources dt {
+  justify-content: center;
+  gap: .3em;
+  font: 700 clamp(11px, 3vw, 14px) var(--display);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.castor .resources .icon { width: 1.5em; height: 1.5em; }
+.castor .allies { color: var(--olive); }
+.castor .grain { color: #985b14; }
+.castor .strength { color: var(--accent); }
+.castor .resources dd { font-size: 23px; line-height: 1.1; font-weight: 700; }
+.castor .resources small { font-size: .7em; font-weight: 500; color: var(--quiet); }
+
+/* The six illustrations occupy equal cells in a 3 by 2 atlas. */
+.castor .art {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  aspect-ratio: 1;
+  background: url('./art/campaign.webp') 0 0 / 300% 200% no-repeat;
+  pointer-events: none;
+}
+.castor .art.town { background-position: 50% 0; }
+.castor .art.mountains { background-position: 100% 0; }
+.castor .art.depot { background-position: 0 100%; }
+.castor .art.army { background-position: 50% 100%; }
+.castor .art.portrait { background-position: 100% 100%; }
+
+.castor .atlas {
+  align-self: center;
+  min-width: 0;
+}
+.castor .frame {
+  --rim: 4.35%;
+  position: relative;
+  margin: auto;
+  width: 100%;
+  aspect-ratio: 1;
+  background: linear-gradient(136deg, #634329, #3e2a1b 44%, #50371f 79%, #362115);
+  box-shadow: 0 3px 8px #532e1552, inset 0 0 0 1px #3b2716, inset 0 0 0 2px #c39756;
+  border-radius: 3px;
+  container-type: inline-size;
+}
+.castor .axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  position: absolute;
+  color: #f8dfaa;
+  font: 600 clamp(9px, 2.6cqw, 15px)/1 var(--display);
+}
+.castor :is(.north, .south) { inset-inline: var(--rim); height: var(--rim); }
+.castor .south { bottom: 0; }
+.castor :is(.west, .east) { inset-block: var(--rim); width: var(--rim); flex-direction: column; }
+.castor .east { right: 0; }
+.castor :is(.north, .south)::before, .castor :is(.north, .south)::after {
+  content: '';
+  position: absolute;
+  width: 1.5cqw;
+  height: 1.5cqw;
+  background: #e0b870;
+  transform: rotate(45deg);
+}
+.castor :is(.north, .south)::before { left: -2.9cqw; }
+.castor :is(.north, .south)::after { right: -2.9cqw; }
+.castor .fields {
+  position: absolute;
+  inset: var(--rim);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  background:
+    url('./art/plains.svg') center / cover,
+    radial-gradient(ellipse, #fff6d11c 40%, #97632542),
+    #f3e3bb url('./art/atlas.webp') center / 185% 155%;
+  box-shadow: 0 0 0 1px #ddbb7b, 0 0 0 3px #241406;
+}
+.castor .square {
+  position: relative;
+  border: none;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 .5px #725231ac;
+  background: transparent;
+  opacity: 1;
+  color: var(--ink);
+  overflow: visible;
+  touch-action: manipulation;
+}
+.castor .square:disabled { opacity: 1; }
+.castor .square .art { width: 82%; }
+.castor .mountains .art { width: 96%; }
+.castor .depot .art { width: 68%; }
+.castor .available {
+  background: #8da76245;
+  box-shadow: inset 0 0 0 .5px #725231ac, inset 0 0 0 .55cqw #495f38;
+}
+.castor .available::before {
+  content: '';
+  position: absolute;
+  inset: .95cqw;
+  border: 1px solid #546535bf;
+}
+.castor .available.plain::after {
+  content: '';
+  position: absolute;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  border-radius: 50%;
+  background: var(--olive);
+  box-shadow: 0 0 0 .55cqw #e7e0b4, 0 0 0 .77cqw #465731;
+}
+.castor .square.destination { background: #be3c1a29; }
+.castor .palisade .icon { width: 60%; height: 60%; color: #663120; }
+.castor .restocking .art { filter: grayscale(.85); opacity: .6; }
+.castor .badge {
+  position: absolute;
+  bottom: 6%;
+  right: 6%;
+  display: grid;
+  place-items: center;
+  width: 31%;
+  aspect-ratio: 1;
+  font-size: 3.5cqw;
+  line-height: 1;
+  border-radius: 50%;
+  background: #4b3525;
+  color: white;
+  border: 1px solid var(--paper);
+  z-index: 3;
+}
+.castor .ally .badge { background: var(--olive); }
+.castor .badge .icon { width: 74%; height: 74%; }
+.castor .here .art { position: absolute; width: 34%; top: 3%; left: 1%; }
+.castor .standard {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  width: 20%;
+  height: 20%;
+  z-index: 2;
+  filter: drop-shadow(0 2px 1px #51230b59);
+}
+.castor .standard .art { width: 97%; }
+.castor .fields:has(.here .art) .standard .art { width: 82%; margin-left: 13%; }
+.castor .standard.consul .art { filter: hue-rotate(200deg) saturate(.36); }
+.castor .route {
+  width: 100%;
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  fill: none;
+  color: #af2116;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  z-index: 1;
+}
+.castor .map-key {
+  justify-content: space-between;
+  font-size: clamp(10px, 2.95vw, 14px);
+  line-height: 1;
+  margin: .6em auto 0;
+  max-width: 100%;
+  font-weight: 600;
+}
+.castor .map-key span { gap: .22em; }
+.castor .map-key .art { width: 1.78em; }
+
+.castor .orders {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff6da75;
+  box-shadow: inset 0 0 0 3px #fff3d36e, inset 0 0 0 4px #a17b443d;
+  padding: 0 13px;
+}
+.castor .forecast { gap: 13px; padding: 9px 0; }
+.castor .portrait {
+  width: 68px;
+  border-radius: 50%;
+  border: 1px solid #50391f;
+  box-shadow: 0 0 0 2px #e4c995, 0 0 0 3px #93754a;
+  background-color: #dcc18e;
+}
+.castor .forecast > div { flex: 1; }
+.castor .orders h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(15px, 4.6vw, 20px);
+  letter-spacing: .01em;
+  color: var(--accent);
+}
+.castor .orders h3 span {
+  font-size: .67em;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.castor .plan { font-weight: 600; font-size: 16px; }
+.castor .stores { gap: .3em; color: var(--quiet); font-size: 14px; }
+.castor .verdict {
+  border-top: 1px solid #ae8c547f;
+  padding: 7px 0 8px;
+  gap: .45em;
+  color: var(--olive);
+  font-size: 14px;
+  font-weight: 600;
+}
+.castor .verdict.danger { color: #8e2319; }
+.castor .result { padding-block: 16px; }
+.castor .choices, .castor .seal { gap: 10px; }
+.castor .choices button, .castor .seal button {
+  min-width: 0;
+  flex: 1;
+  padding: 0 5px;
+  min-height: 46px;
+  font-size: clamp(14px, 4.1vw, 17px);
+}
+.castor .cost {
+  gap: 2px;
+  padding-left: .55em;
+  border-left: 1px solid #a6936c;
+  font-size: .9em;
+}
+.castor [aria-pressed=true] .grain { color: #ffdc90; }
+.castor .hint {
+  color: var(--quiet);
+  font-size: 14px;
+  font-style: italic;
+  text-align: center;
+  padding: 6px 0;
+}
+.castor .seal button.primary { flex: 2.45; }
+.castor .seal .arrow { width: 1.4em; }
+.castor .campaign > .primary { width: 100%; min-height: 50px; }
+
+.castor dialog {
+  background: #f7e9cc url('./art/atlas.webp') center / cover;
+  border: 3px double #735536;
+  border-radius: 4px;
+  box-shadow: 0 12px 50px #30190850;
+  width: min(92vw, 510px);
+  padding: clamp(16px, 4vw, 28px);
+  scroll-padding: 12px;
+}
+.castor dialog::backdrop { background: #2317099c; }
+.castor dialog h2 { padding-right: 30px; font-size: 24px; }
+.castor dialog h3 {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+.castor dialog p { font-size: 16px; }
+.castor dialog .dismiss { position: absolute; top: 7px; right: 7px; }
+.castor dialog .art:not(.portrait) { float: left; margin: 0 10px 0 0; width: 45px; }
+.castor dialog .bio { display: flex; gap: 16px; align-items: center; }
+.castor .dialog-actions { gap: 8px; }
+.castor .dialog-actions button { font-size: 15px; padding: 0 6px; }
+.castor #game-update { top: var(--top); bottom: auto; right: var(--margin); }
+@media (hover: hover) {
+  .castor button:enabled:hover { filter: brightness(1.08); }
+  .castor nav button:hover { color: var(--accent); }
+  .castor .square.available:hover { background: #95ab5e7d; }
+}
+
+/* Keep the map playable even on a short phone. Smaller windows can scroll. */
+@media (max-width: 819px) {
+  body.castor { background-size: auto 100%; }
+  .castor #app > .campaign {
+    flex: 1 0 auto;
+    max-height: 1040px;
+    grid-template-rows: auto minmax(min-content, 1fr) auto auto;
+    --gap: clamp(6px, var(--height) / 95, 14px);
+  }
+  .castor .atlas {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .castor .map-stage {
+    flex: 1;
+    min-height: 246px;
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+  .castor .frame { width: min(100cqw, 100cqh); }
+  .castor .map-key { width: 100%; }
+}
+@media (max-width: 359px) {
+  .castor .map-key { font-size: 10px; }
+  .castor .plan { font-size: 14px; }
+  .castor .stores { font-size: 12px; }
+  .castor .map-key .art { width: 1.45em; }
+  .castor .portrait { width: 53px; }
+  .castor .objective, .castor .hint { font-size: 13px; }
+  .castor .verdict { font-size: 13px; }
+}
+@media (max-height: 785px) and (max-width: 819px) {
+  .castor #app > .campaign { --gap: 6px; }
+  .castor header { min-height: 47px; }
+  .castor .objective { margin: 2px 0 4px; font-size: 13px; }
+  .castor .day h2 { font-size: 19px; }
+  .castor .orders h3 { font-size: 16px; }
+  .castor .resources { padding: 4px 0; }
+  .castor .resources dt { font-size: 11px; }
+  .castor .resources dd { font-size: 20px; }
+  .castor .map-key { margin-top: 4px; font-size: min(2.9vw, 12px); }
+  .castor .forecast { padding-block: 6px; }
+  .castor .portrait { width: 52px; }
+  .castor .forecast p { line-height: 1.2; }
+  .castor .verdict { padding: 5px 0; }
+  .castor .hint { padding: 3px 0; }
+  .castor .commands button { min-height: 44px; }
+}
+@media (max-height: 654px) and (max-width: 819px) {
+  .castor #app > .campaign { --gap: 4px; }
+  .castor .objective, .castor .map-key, .castor .hint { display: none; }
+  .castor .day { margin-bottom: 3px; }
+  .castor .resources div { display: flex; justify-content: center; gap: 4px; }
+  .castor .resources dt { font-size: 10px; letter-spacing: 0; }
+  .castor .resources .icon { display: none; }
+  .castor .resources dd { font-size: 16px; }
+  .castor .commands { display: grid; gap: 5px; }
+}
+@media (min-width: 820px) {
+  body.castor {
+    --chart: clamp(420px, min(50vw, var(--height) - 185px), 610px);
+    --panel: clamp(330px, 35vw, 426px);
+    --gutter: clamp(24px, 4.2vw, 66px);
+  }
+  .castor #app > * { width: min(100%, var(--chart) + var(--panel) + var(--gutter)); }
+  .castor header { min-height: clamp(70px, 11dvh, 104px); }
+  .castor h1 { font-size: clamp(28px, 2.7vw, 38px); }
+  .castor nav { gap: 30px; }
+  .castor nav span { position: static; clip-path: none; width: auto; height: auto; }
+  .castor .campaign {
+    padding-block: clamp(20px, 4dvh, 44px);
+    grid-template-columns: minmax(0, var(--chart)) var(--panel);
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    align-items: center;
+    row-gap: clamp(14px, 2.6dvh, 28px);
+    column-gap: var(--gutter);
+  }
+  .castor .atlas { grid-area: 1 / 1 / 4; }
+  .castor .map-key { font-size: clamp(13px, 1.25vw, 16px); margin-top: .9em; }
+  .castor .map-key .art { width: 2em; }
+  .castor .map-key span { gap: .32em; }
+  .castor .overview { align-self: start; }
+  .castor .day h2 { font-size: clamp(28px, 2.65vw, 36px); }
+  .castor .day span { font-size: clamp(12px, 1.1vw, 15px); }
+  .castor .objective { font-size: clamp(15px, 1.4vw, 18px); margin: 8px 0 18px; }
+  .castor .resources { padding: clamp(10px, 1.7dvh, 18px) 0; }
+  .castor .resources dt { font-size: clamp(12px, 1.05vw, 14px); }
+  .castor .resources dd { font-size: 30px; margin-top: 6px; }
+  .castor .orders { padding-inline: clamp(14px, 1.6vw, 22px); }
+  .castor .forecast { gap: clamp(14px, 1.6vw, 22px); padding-block: clamp(14px, 2.4dvh, 23px); }
+  .castor .portrait { width: clamp(65px, 6.5vw, 86px); }
+  .castor .orders h3 { font-size: clamp(18px, 1.65vw, 22px); }
+  .castor .plan { font-size: 18px; margin: 4px 0; }
+  .castor .stores { font-size: clamp(14px, 1.3vw, 16px); }
+  .castor .verdict { font-size: clamp(15px, 1.35vw, 17px); padding-block: 13px; }
+  .castor .commands { align-self: end; }
+  .castor .choices, .castor .seal { gap: 14px; }
+  .castor .commands button { min-height: clamp(48px, 6.8dvh, 62px); font-size: clamp(16px, 1.4vw, 19px); }
+  .castor .hint { font-size: 16px; padding: clamp(8px, 1.65dvh, 16px) 0; }
+}
