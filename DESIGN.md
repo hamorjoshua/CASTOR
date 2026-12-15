@@ -107,7 +107,7 @@ Playtest finding: drawn as forts, the strongholds read as objectives to conquer.
 - Your own **garrison** must not be confused with them: orderly, squared Roman work with a standard, against the enemy's jagged outward hedge of spikes.
 - Label with the cost, not a goal: e.g. "Enemy camp · −2 strength". The goal line and the board must make the four towns the obvious targets.
 - A sacked town becomes a camp: burned, with enemy banners and stakes in the ruins.
-- **[OPEN]** The enemy people: invent a fictional name and character (e.g. hill tribes, a nomad host, raiders from across a river). "Barbarian" fits the Roman voice but needs a named, fictional people behind it.
+- **[DIRECTION]** The enemy are the **Morvenni** (invented name), a **migrating host**: a whole people on the move, with families, wagons and herds, who crossed the river into the Republic's plains this season. They don't build forts; each night they ring their tents with sharpened stakes and wagons, which is why the camps look temporary and are never worth taking. Local towns are deciding whose side to take; a sacked town goes over to them and they camp in its ruins. Vellor wants the triumph of driving them out. Senate dispatches may call them barbarians, in the Roman voice; the game itself treats them as a serious, capable people, never a caricature.
 
 ### 6.2 Readability [DECIDED]
 - Keep his exact route visible before every handover. Planning around it is the game.
