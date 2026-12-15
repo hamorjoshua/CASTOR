@@ -65,12 +65,15 @@ Plain JavaScript, Vite, installable offline PWA, portrait mobile. No framework.
 
 | File | Role |
 |---|---|
-| `src/engine.js` | Pure game rules: `initialState`, `neighbors`, `legal`, `forecast`, `simulateAction`, constants `goals`, `chargers`, `corners`, `walls` |
+| `src/engine.js` | Pure game rules. `createRules(map, consul)` builds `initialState`, `neighbors`, `legal`, `forecast`, `simulateAction` for any map and co-consul; the module's own exports (and `goals`, `chargers`, `corners`, `walls`) are the default campaign |
+| `src/maps.js` | Maps as data (`width`, `height`, `walls`, `towns`, `strongholds`, `depots`, `start`, `supplies`, `strength`, `days`) and `mapProblems` to validate one. `plains` is the original board |
+| `src/consuls.js` | Co-consuls as route rules, plus the shared helpers `routesFrom` and `nearest`. `glory` is Titus Vellor |
+| `tools/solver.js`, `tools/solve.js` | Exhaustive solver over any rules (`npm run solve -- --map <id> --consul <id>`) |
 | `src/main.js` | Board rendering, input, the forecast path, save/load (`localStorage` key `castor.run`) |
 | `src/shell.js` | Shared page shell (header, stats, dialogs, buttons, save helpers). The same shell is used by sibling prototypes via `body` class |
 | `src/style.css` | Shared styles; `body.castor` holds this game's palette |
 | `src/pwa.js`, `vite.config.js`, `public/` | Offline service worker, manifest, icons |
-| `test/game.test.js` | Rules tests (`npm test`, Node's built-in runner) |
+| `test/` | Rules, campaign presentation, solver, and map/co-consul tests (`npm test`, Node's built-in runner) |
 | `.github/workflows/deploy.yml` | Builds, tests and publishes to GitHub Pages on push to `main` |
 
 ### Exact current rules
@@ -122,10 +125,23 @@ Optional and off by default. Sparse: marching feet, a horn at handover, a gate a
 - Garrison/burn (lock) as the way to steer his route rather than fight him.
 - His route is fully forecast before every handover.
 
-### 8.2 Puzzle or replayable strategy [OPEN, owner leans replayable]
-The theme leans toward a replayable strategy game rather than a fixed puzzle, but this is not decided. Experiments 8.3–8.6 should each be switchable so the owner can compare. Don't remove the current fixed board.
+### 8.2 Narrow puzzles, replayable through many of them [DECIDED]
+- **[DECIDED]** Each campaign is a **narrow, deterministic puzzle**: few winning lines, little slack. The owner likes the narrowness; protect it. Replay value comes from playing **many different puzzles**, not from loosening each one.
+- **[DECIDED]** **Strength is never recovered.** The army's strength is a fixed budget for the season; nothing restores it. Don't add healing.
+- Every map and co-consul must be checked with the solver before it ships (winnable, and narrow; see 8.6a).
 
-### 8.3 A sacked town is a cost, not a defeat [EXPERIMENT]
+### 8.2a The career: a curated sequence of years [DIRECTION]
+- The game is a **consular career**: a sequence of years, each one campaign = **one map + one co-consul**. Consuls were elected annually, so a new colleague each year is historically true.
+- **Win to go on; lose and retry the same year.** Retrying a narrow puzzle is the game, not a punishment.
+- **Nothing carries between years**: no strength, supplies or upgrades. Each year was verified as a standalone puzzle, and carry-over would let one year loosen or break another.
+- **Teaching order:** early years pair simple maps with the glory-seeker and each teach one technique (garrison, starving his march, depots, a deliberate stronghold entry, securing a town on his route). New co-consuls are introduced one at a time on familiar terrain. Later years combine harder maps and any colleague.
+- **Linear first.** No branching between regions until the sequence is tuned.
+- The dispatches journal becomes the record of the career; the Senate's verdict closes each year. This is where the cursus honorum (8.7) lives.
+- **[OPEN]** Number of years (suggested 15–20 for a first full version, e.g. about 5 maps × 4 colleagues, curated rather than every combination); whether there are optional per-year marks (e.g. an early win, full strength) and an ending; whether completed years can be replayed freely; which co-consuls.
+
+### 8.3 A sacked town is a cost, not a defeat [EXPERIMENT, low priority]
+**Note:** this loosens the puzzle (you can give up a town and still win), which works against 8.2. Build it last, if at all, and report how much it widens the winning lines.
+
 In the fiction, a sacked town is a lost ally, not the end of the war. Variant: sacking costs the town (it becomes a stronghold), the campaign continues, and the season is scored by allies secured (with thresholds for victory). This lets you sacrifice a town to save strength or supplies. Keep the current instant-loss rule available.
 
 ### 8.4 A new colleague every year [EXPERIMENT]
@@ -134,13 +150,23 @@ Consuls were elected annually, so each campaign pairs you with a different co-co
 - **The greedy:** heads for depots when supplies are low, and sacks towns for plunder.
 - **The coward:** avoids strongholds, retreats toward friendly ground, wastes days.
 - **The vain:** marches to wherever is most visible, e.g. the centre of the map.
-Every co-consul must stay fully deterministic and forecastable: the player must always see his exact route. Implement co-consuls as interchangeable route functions in `engine.js`, each with tests.
+Every co-consul must stay fully deterministic and forecastable: the player must always see his exact route. Co-consuls are interchangeable route rules in `src/consuls.js` (the interface is documented there), each with tests. Only the glory-seeker exists so far.
 
 ### 8.5 Splitting the army [EXPERIMENT]
 Fabius's choice. At a cost (e.g. strength or supplies, or once per campaign), split the army: one half under you, one under him, each moving separately. His half follows his rule and can be destroyed or trapped. Possibly rejoin later. Design details are open; prototype the simplest version first.
 
-### 8.6 Variety between campaigns [OPEN]
-The board is identical every time. Candidates: generated layouts checked by a solver (must be winnable, ideally with more than one line), randomised depot or town positions, terrain sets per region. Nothing chosen.
+### 8.6 Maps [DIRECTION]
+- Maps are data (`src/maps.js`). The original board is `plains`, year 1.
+- **Source:** generate candidate layouts offline, filter and rank them with the solver (8.6a), and let the owner curate the shipped set. Don't generate boards at runtime: one exhaustive solve takes seconds, too slow on a phone.
+- **Board size:** vary **terrain and shape** more than size. Walls, sea and marsh can make a 5 × 5 a corridor, an island chain or two valleys. A bigger grid adds slack (longer marches, more routes), which works against narrowness unless supplies and days are rescaled; around 7 × 7 the squares get cramped on a phone. A portrait shape (5 × 6 or 5 × 7, with a longer season) is the one size change worth trying, for later years.
+- Each map has one clear idea ("you must give up strength to cross the pass"). That's judged by the owner, not measured.
+- The interface still assumes the 5 × 5 `plains` board (layout, coordinates, town names); it has to read the map before a second map can be played.
+
+### 8.6a What makes a map good [DIRECTION]
+Measure with the solver, for every map and co-consul pairing:
+- **Winnable**, with **few winning states** and the **earliest win late** in the season, but not a single accidental line.
+- **Required techniques:** solve again with a technique disabled (no garrison; no stronghold entry; no depot); if the map becomes unwinnable, it requires that technique. A good map requires at least one, and the set of required techniques varies across the career.
+- **The obvious play fails:** a simple greedy player (head for the nearest town, spend everything) must not win.
 
 ### 8.7 Meta layer [OPEN, later]
 Ideas only; don't build without owner sign-off:
@@ -165,11 +191,16 @@ Do them in order. Each phase ends with tests passing, a production build, and a 
 ### Phase 2: Measurement tooling
 - A solver over `engine.js` (the state space is small enough for exhaustive search) that reports winnability, number of winning states and earliest win. It is reused to validate every later variant and generated board.
 
-### Phase 3: Experiments
-- 8.3, 8.4 and 8.5, each behind a switch, with tests, and solver results reported for each.
+### Phase 3: Maps and colleagues
+1. Maps as data and co-consuls as route rules, with the current board and Vellor as the defaults. **Done**: `createRules`, `src/maps.js`, `src/consuls.js`; game behaviour and saves unchanged.
+2. Solver metrics from 8.6a (required techniques, greedy baseline).
+3. New co-consuls from 8.4, each with tests and solver results.
+4. A map generator that scores candidates for the owner to curate.
+5. The interface reads the map (any size within 8.6), so a second map is playable.
+- 8.5 (splitting the army) and 8.3 behind switches, later, with solver results.
 
-### Phase 4: Variety and meta [OPEN until the owner chooses]
-- Whatever the owner picks from 8.6–8.8.
+### Phase 4: The career
+- The sequence of years (8.2a), career screens and Senate verdicts; whatever the owner picks from 8.7–8.8.
 
 ## 10. Engineering constraints
 
