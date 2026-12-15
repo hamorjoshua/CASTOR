@@ -17,7 +17,7 @@ When something isn't covered here, choose the option that changes the rules leas
 
 ## 1. Pitch
 
-**[DECIDED]** You are the cautious consul of a quasi-Roman republic. The Senate has given you and your co-consul joint command of one army, and you take turns commanding it, day by day. Your colleague is glory-hungry: on his days he marches the army at the nearest enemy stronghold, sacking any allied town in his way. On your days you march to win towns over as allies, and you arrange the board, garrisoning passes, burning bridges and rationing supplies, so that his recklessness does the least harm. Every supply you leave in camp is a supply he marches on.
+**[DECIDED]** You are the cautious consul of a quasi-Roman republic. The Senate has given you and your co-consul joint command of one army, and you take turns commanding it, day by day. Your colleague is glory-hungry: on his days he marches the army at the nearest enemy war camp, sacking any allied town in his way. On your days you march to win towns over as allies, and you arrange the board, garrisoning passes, burning bridges and rationing supplies, so that his recklessness does the least harm. Every supply you leave in camp is a supply he marches on.
 
 ## 2. Series tone (shared with the code-name-HERMES game)
 
@@ -50,8 +50,8 @@ When something isn't covered here, choose the option that changes the rules leas
 | Lock (2) | **Garrison a pass or burn a bridge** next to the army, so his route must go around it. Lasts for his day only |
 | Walls | Impassable terrain: mountains, marsh, sea |
 | Score nodes (+3) | **Towns** to win over as allies |
-| Corruption | He marches through a town and **sacks it**. It turns hostile (becomes a stronghold) |
-| Scars (corners) | **Enemy strongholds**. Marching into one costs the army 2 strength. When he does it, his day ends there (the assault is repulsed) |
+| Corruption | He marches through a town and **sacks it**. It is burned and goes over to the enemy, who raise a camp in its ruins (it becomes a stronghold) |
+| Scars (corners) | **Enemy war camps** (player-facing name; engine name unchanged). Marching into one costs the army 2 strength. When he does it, his day ends there (the assault is repulsed). See 6.1a |
 | Chargers | **Depots and granaries**: +3 supplies on your day, +2 on his, then 2 days to restock |
 | Integrity (hp 6) | The army's strength |
 | 12 days | One **campaign season** |
@@ -99,6 +99,16 @@ An exhaustive search of the current board found about 95,000 reachable states, 2
 - Towns, strongholds, depots and terrain must be readable at phone size and distinguishable without colour.
 - His planned route is drawn as *his* orders, e.g. his marching column or his written orders. It is the most important element on the board, and it must stay visible and exact.
 
+### 6.1a Enemy camps, not forts [DECIDED]
+Playtest finding: drawn as forts, the strongholds read as objectives to conquer. Nothing on the board is capturable except towns.
+- Show strongholds as **improvised enemy war camps**: rows of sharpened stakes pointing outward, a ditch, piled branches, tents and smoke behind. They must look **hostile, temporary and painful to charge**, never like property you could take and hold.
+- Charging one should read literally as running the army onto spikes (an assault animation, if any, should show it).
+- Keep them visually as far from towns as possible (towns: buildings and roofs; camps: stakes, tents, fire).
+- Your own **garrison** must not be confused with them: orderly, squared Roman work with a standard, against the enemy's jagged outward hedge of spikes.
+- Label with the cost, not a goal: e.g. "Enemy camp · −2 strength". The goal line and the board must make the four towns the obvious targets.
+- A sacked town becomes a camp: burned, with enemy banners and stakes in the ruins.
+- **[OPEN]** The enemy people: invent a fictional name and character (e.g. hill tribes, a nomad host, raiders from across a river). "Barbarian" fits the Roman voice but needs a named, fictional people behind it.
+
 ### 6.2 Readability [DECIDED]
 - Keep his exact route visible before every handover. Planning around it is the game.
 - Show supplies-in-camp as fuel for his march, e.g. "If you hand over now, he marches 3 stages."
@@ -110,7 +120,7 @@ Optional and off by default. Sparse: marching feet, a horn at handover, a gate a
 ## 7. Terminology, voice and copy
 
 **[DIRECTION]**
-- Rename all player-facing text to the fiction: army, days, supplies, march, garrison/burn, towns, allies, strongholds, depots, campaign season, co-consul. Engine identifiers may stay.
+- Rename all player-facing text to the fiction: army, days, supplies, march, garrison/burn, towns, allies, enemy camps, depots, campaign season, co-consul. Engine identifiers may stay.
 - **Voice:** official and dry, like dispatches or the consular record. The co-consul is reported with the same dignified straight face as everything else. Example lines (tone, not final copy):
   - "Day 4. Command passed to the consul [name]. The army marched three stages toward the hill fort. The town of Velia was sacked in passing."
   - "Day 5. Command resumed. The bridge at the ford was burned on our instructions."
