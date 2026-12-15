@@ -1,4 +1,4 @@
-import {legal, chargers} from './engine.js';
+import {legal, chargers, goals} from './engine.js';
 import {coord, place, terrain} from './campaign.js';
 import {art, icon} from './symbols.js';
 
@@ -31,6 +31,8 @@ function cell(s, mode, p, path) {
   const destination = path.at(-1) === p;
   const action = mode === 'lock' ? 'Garrison' : 'March';
   const types = {plain: 'open ground', palisade: 'garrison', ally: 'allied town'};
+  const ruins = kind === 'stronghold' && goals.includes(p);
+  types.stronghold = ruins ? 'sacked town, enemy camp, costs 2 strength' : 'enemy camp, costs 2 strength';
   const name = [place(s, p), types[kind] ?? kind, occupied && 'army',
     cooldown && `restocking, ${cooldown} remaining`, destination && 'Vellor’s destination',
     canAct && action].filter(Boolean).join(', ');
@@ -38,6 +40,7 @@ function cell(s, mode, p, path) {
     destination && 'destination', cooldown && 'restocking'].filter(Boolean).join(' ');
   let landmark = '';
   if (kind === 'palisade') landmark = icon('garrison');
+  else if (ruins) landmark = art('ruined-camp');
   else if (kind !== 'plain') landmark = art(kind === 'ally' ? 'town' : kind);
   const badge = kind === 'ally' ? icon('tick') : cooldown;
   return `<button type="button" data-do="cell-${p}" class="${cls}" aria-label="${name}"
@@ -49,7 +52,7 @@ function cell(s, mode, p, path) {
 export function map(s, mode, path) {
   const edge = (side, values) => `<div aria-hidden="true" class="axis ${side}">${[...values].map(v => `<span>${v}</span>`).join('')}</div>`;
   const squares = Array.from({length: 25}, (_, p) => cell(s, mode, p, path)).join('');
-  const key = [['army', 'Army'], ['town', 'Town'], ['depot', 'Depot'], ['stronghold', 'Stronghold'], ['mountains', 'Mountains']];
+  const key = [['army', 'Army'], ['town', 'Town'], ['depot', 'Depot'], ['stronghold', 'Enemy camp · −2 strength'], ['mountains', 'Mountains']];
   return `<section class="atlas" aria-label="Campaign map">
     <div class="map-stage"><div class="frame">
       ${edge('north', 'ABCDE')}${edge('south', 'ABCDE')}${edge('west', '12345')}${edge('east', '12345')}

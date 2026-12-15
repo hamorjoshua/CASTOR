@@ -167,6 +167,10 @@ body.castor {
   background: url('./art/campaign.webp') 0 0 / 300% 200% no-repeat;
   pointer-events: none;
 }
+.castor .art.stronghold, .castor .art.ruined-camp {
+  background: url('./art/war-camps.webp') left center / 200% 100% no-repeat;
+}
+.castor .art.ruined-camp { background-position: right center; }
 .castor .art.town { background-position: 50% 0; }
 .castor .art.mountains { background-position: 100% 0; }
 .castor .art.depot { background-position: 0 100%; }
@@ -306,6 +310,8 @@ body.castor {
   z-index: 1;
 }
 .castor .map-key {
+  flex-wrap: wrap;
+  gap: .25em .45em;
   justify-content: space-between;
   font-size: clamp(10px, 2.95vw, 14px);
   line-height: 1;

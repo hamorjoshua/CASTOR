@@ -7,7 +7,7 @@ const marks = {
   strength: '<path d="M12 2Q8 5 3 5c0 8 2 13 9 17 7-4 9-9 9-17-5 0-9-3-9-3Z"/><path d="M12 5v13q5-3 6-10Z" stroke="none" fill="currentColor"/>',
   grain: '<path d="M3 22 18 7M11 14C6 14 6 8 8 6q4 4 3 8Zm4-4q-4-2-2-8 4 4 2 8ZM7 18q-5 0-4-8 4 3 4 8Zm3-3q4-2 8 2-6 3-8-2Zm4-4q4-3 8 1-5 3-8-1ZM6 19q4-2 8 2-5 2-8-2ZM17 8q-1-5 5-6 0 6-5 6Z" fill="currentColor" stroke-width="1"/>',
   march: '<g fill="currentColor" stroke="none"><path d="M4 13C3 10 0 3 5 2c4-1 5 5 4 10Zm.4 1.6 4.7-1 .4 2.5c.3 3-4.4 3.7-4.8.7Z"/><path d="M20 17c1-3 4-10-1-11-4-1-5 5-4 10Zm-.4 1.6-4.7-1-.4 2.2c-.3 3 4.4 3.7 4.8.7Z"/></g>',
-  garrison: '<path d="M4 21V6l3-3 3 3v15m4 0V6l3-3 3 3v15M2 10h20M2 16h20M2 21h20"/>',
+  garrison: '<path d="M4 21V12h16v9ZM3 16h18M8 12v9m8-9v9M11 12V2m0 1h8v5h-8"/>',
   undo: '<path d="m8 5-6 6 6 6M2 11h12q7 0 7 8"/>',
   arrow: '<path d="M2 12h19m-7-7 7 7-7 7"/>',
   warn: '<path d="M12 3 1.5 21h21ZM12 9v5m0 3v.2"/>',
