@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <g id="grass" fill="#817443">
+      <path d="M0 8q4-2 8-1l-4-5q4 2 5 5 1-6 4-7l-3 7 6-4-4 4q5-1 8 1l-10 .5zM21 6l3-1 1 1zm-5 4 6 1h-9z"/>
+    </g>
+    <g id="meadow">
+      <use href="#grass" x="6" y="19"/>
+      <use href="#grass" x="50" y="10" transform="scale(.65)"/>
+      <use href="#grass" x="68" y="66"/>
+      <use href="#grass" x="91" y="104" transform="scale(.75)"/>
+      <path stroke="#8c7751" fill="none" d="m30 68 5-1m31-32 4-1 5 1m-51 35 6-1"/>
+    </g>
+    <pattern id="field" width="200" height="200" patternUnits="userSpaceOnUse">
+      <use href="#meadow"/><use href="#meadow" transform="translate(200 0) scale(-1 1)"/>
+      <use href="#meadow" transform="translate(100 200) scale(-1)"/>
+      <use href="#meadow" transform="translate(100 200) scale(1 -1)"/>
+    </pattern>
+    <path id="road" fill="none" d="M48-12Q41 22 54 56T49 140Q40 173 54 205T47 297Q40 329 54 361T51 428T53 512M253-10Q239 41 253 90T249 173Q240 216 253 251T249 336Q242 362 253 405T248 510M449-8Q459 37 447 80T451 175Q458 195 449 244T450 340Q457 379 448 408T450 515"/>
+    <g id="roads"><use href="#road"/><use href="#road" transform="rotate(90 250 250)"/></g>
+  </defs>
+  <path fill="url(#field)" opacity=".56" d="M0 0h500v500H0z"/>
+  <use href="#roads" stroke="#9f7940" opacity=".17" stroke-width="7" stroke-dasharray="15 1 9 .7"/>
+  <use href="#roads" stroke="#ffefc5" opacity=".78" stroke-width="5"/>
+</svg>
