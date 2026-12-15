@@ -36,7 +36,12 @@ You are the cautious consul of a Roman-style republic. You share one army with a
 - "His character" is the natural home for an automaton with a personality: he chases glory, raids depots when supplies run low, avoids a fight he can't win.
 - **Splitting the army** (Fabius's choice): a possible mechanic. At some cost, split the vessel in two, one half under each consul, with consequences when his half walks into a trap.
 - The theme leans toward the replayable strategy version rather than a pure puzzle.
-- Open: keep it historical (Rome) or make it a fictional republic with the same arrangement.
+- **Setting: quasi-Roman.** A fictional republic with a strong Roman flavour (consuls, senate, legions, allied towns), free to invent names, enemies and events while staying recognisable.
+
+**Quasi-Roman ideas:**
+- **A new colleague every year.** Consuls are elected annually, so each campaign pairs you with a different co-consul with his own traits (reckless, greedy, cowardly, vain). That gives the automaton a personality and the game variety between runs.
+- **The Senate between campaigns.** A light meta layer: report your results, gain or lose standing, and influence who you get paired with next year (or who stands against you).
+- **The cursus honorum as progression.** Climb the offices of a Roman career across a run of campaigns.
 
 **Series tone:** CASTOR and HERMES share a tone worth keeping as a signature for the themed games: grand strategy seen from an odd, slightly absurd angle, played straight. In HERMES you don't fight the war, you sell ale to the raiders and collect their weapons. In CASTOR you don't command the army, you share it with an idiot and take turns. The humour comes from the system, which is true to how power actually works, not from jokes. And the player is the one sane person inside a ridiculous arrangement.
 
