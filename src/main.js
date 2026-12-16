@@ -4,6 +4,7 @@ import {newCampaign, migrate, saveVersion, dispatches, stages, coord, stores, wa
 import {map, march} from './map.js';
 import {fieldGuide, showJournal} from './guide.js';
 import {art, icon} from './symbols.js';
+import playerPortrait from './art/player.webp';
 import './campaign.css';
 
 const saveKey = 'castor.run';
@@ -50,6 +51,7 @@ function forecastPanel(s, orders) {
         <p class="stores">${icon('grain')}${stores(s, path)}</p>
         <span class="sr-only">Route: ${[s.p, ...path].map(coord).join(' to ')}</span>
       </div>
+      <img class="portrait player" src="${playerPortrait}" alt="You, the consul in white">
     </div>
     <p class="verdict ${danger ? 'danger' : ''}">${icon(danger ? 'warn' : 'tick')}${warning(s, next)}</p>
   </section>`;
