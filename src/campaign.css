@@ -175,7 +175,12 @@ body.castor {
 .castor .art.mountains { background-position: 100% 0; }
 .castor .art.depot { background-position: 0 100%; }
 .castor .art.army { background-position: 50% 100%; }
-.castor .art.portrait { background-position: 100% 100%; }
+/* The blade sits behind Vellor's hand in the right cell of the portrait sheet. */
+.castor .art.portrait {
+  background-image: url('./art/vellor.webp'), url('./art/vellor-blade.svg');
+  background-size: 200% 100%;
+}
+.castor .art.portrait.advance { background-position: right center; }
 
 .castor .atlas {
   align-self: center;

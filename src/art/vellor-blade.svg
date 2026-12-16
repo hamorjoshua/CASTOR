@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1254 0 2508 1254">
+  <defs>
+    <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff7e9"/>
+      <stop offset=".12" stop-color="#c7b7ac"/>
+      <stop offset=".5" stop-color="#f5eee7"/>
+      <stop offset=".5" stop-color="#746259"/>
+      <stop offset=".89" stop-color="#af9f95"/>
+      <stop offset="1" stop-color="#665247"/>
+    </linearGradient>
+    <pattern id="etching" patternUnits="userSpaceOnUse" width="19" height="23">
+      <path stroke="#46322a" stroke-width="2" opacity=".22" d="m1 9 8-8m-6 13L14 3m-6 15 8-8m-6 12 8-8"/>
+    </pattern>
+  </defs>
+  <!-- The origin is the painted pommel. The center stripe passes through the guard. -->
+  <g transform="translate(665 877) rotate(-37.6)">
+    <path fill="url(#steel)" stroke="#221511" stroke-width="7" d="M385-75H920V75H385Z"/>
+    <path fill="url(#etching)" d="M385-71H920V71H385Z"/>
+    <path stroke="#fff9f4" stroke-width="12" d="M385 0H920"/>
+    <path stroke="#fff3dc" stroke-width="5" d="M385-68H920M385 68H920"/>
+  </g>
+</svg>

@@ -36,6 +36,6 @@ Use deterministic, JSON-serializable states with stable field order, `turn` for 
 
 ## Credits
 
-- The campaign illustrations, both consul portraits and the parchment map were generated for this game with OpenAI image generation. The installation icons use the army standard from the campaign sheet. The illustrations, original SVG seal, terrain and interface symbols are included for use and redistribution with the game.
+- The campaign illustrations, the player’s portrait, Vellor’s two poses and the parchment map were generated for this game with OpenAI image generation. The installation icons use the army standard from the campaign sheet. The illustrations, original SVG seal, terrain and interface symbols are included for use and redistribution with the game.
 - Cinzel by the Cinzel Project Authors and Source Serif 4 by Adobe are bundled locally via Fontsource under the SIL Open Font License 1.1. See the [Cinzel license](src/fonts/cinzel-OFL.txt) and [Source Serif 4 license](src/fonts/source-serif-4-OFL.txt).
 - The shared shell includes Space Grotesk by the Space Grotesk Project Authors under the [SIL Open Font License 1.1](src/fonts/OFL.txt).
