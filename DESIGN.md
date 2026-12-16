@@ -17,13 +17,22 @@ When something isn't covered here, choose the option that changes the rules leas
 
 ## 1. Pitch
 
-**[DECIDED]** You are the cautious consul of a quasi-Roman republic. The Senate has given you and your co-consul joint command of one army, and you take turns commanding it, day by day. Your colleague is glory-hungry: on his days he marches the army at the nearest enemy stronghold, sacking any allied town in his way. On your days you march to win towns over as allies, and you arrange the board, garrisoning passes, burning bridges and rationing supplies, so that his recklessness does the least harm. Every supply you leave in camp is a supply he marches on.
+**[DECIDED]** You are the cautious consul of a quasi-Roman republic, and the first woman ever to hold the office. The Senate has given you and your co-consul joint command of one army, and you take turns commanding it, day by day. Your colleague is glory-hungry: on his days he marches the army at the nearest enemy stronghold, sacking any allied town in his way. On your days you march to win towns over as allies, and you arrange the board, garrisoning passes, burning bridges and rationing supplies, so that his recklessness does the least harm. Every supply you leave in camp is a supply he marches on.
+
+### 1.1 The appointment [DECIDED]
+
+The war calls for a single commander with sole authority, and you are the obvious choice. The Senate does not give you that office. It elects you **consul**, the highest honour the republic has, and an office that by its constitution is always held with a colleague of equal authority. Officially this is tradition and the proper form. In practice, the Senate has given you a minder, and the minder is the one who marches the army into walls.
+
+- **The condescension is in the choice of office, never in anything anyone says.** No senator refuses you anything, explains the decision or remarks on your being a woman. The Senate is courteous, proper and constitutionally correct throughout. The arrangement makes the point; the writing never does.
+- **The republic works exactly as designed.** Two consuls with equal authority is the normal constitution (section 3). Nothing about the institution is invented or bent for this story. What is unusual is that the Senate chose the consulship over sole command for this war.
+- **Your co-consul is not a villain and not in on it.** He is a serious, decorated, popular man who believes he is the senior partner and acts on it. He is courteous to you. He is also wrong (section 2).
+- The game's introduction can state the appointment in the Senate's own neutral, official words, for example (tone, not final copy): *"The Senate, mindful of tradition, has entrusted the conduct of the war to the consuls."* Players will read the rest themselves.
 
 ## 2. Series tone (shared with the code-name-HERMES game)
 
 **[DECIDED]** The themed games in this series share a signature tone: **grand strategy seen from an odd, slightly absurd angle, played completely straight.**
 
-- The player is the one sane person inside a ridiculous arrangement. Here: the republic really did hand one army to two men on alternate days.
+- The player is the one sane person inside a ridiculous arrangement. Here: the republic hands one army to two consuls on alternate days (as Rome really did), and it chose that arrangement over sole command for the first woman to earn the command.
 - The humour comes from the *system*, which is true to how power actually worked. **Never write jokes, puns or winks.** The co-consul is never a cartoon; he is a serious man who is confident, popular and wrong. Write it dry and let the arrangement be funny.
 - Grand-strategy flavour (consuls, Senate, legions, allies, campaign seasons), seen through a small, readable board.
 
@@ -33,6 +42,7 @@ When something isn't covered here, choose the option that changes the rules leas
 
 - The Roman Republic elected **two consuls each year with equal authority**, so that neither could become a king. When both were with the same army, command had to be shared.
 - **Cannae (216 BC):** the ancient historians Polybius and Livy report that the consuls Paullus (cautious) and Varro (aggressive) commanded on alternate days, and that Varro, on his day, chose to fight Hannibal, with disastrous results. Modern historians suspect the story was simplified to put the blame on Varro, but the alternation is in the ancient sources.
+- **The dictatorship:** in a grave crisis Rome could appoint a single **dictator** with sole command and no colleague, for a limited term. This is the office the war in this game calls for, and the one the Senate does not give you (section 1.1). The in-game equivalent may take an invented name.
 - **217 BC:** the cautious dictator Fabius Maximus and his aggressive second-in-command Minucius were given equal authority. Minucius proposed alternating days. Fabius refused and split the army instead. Minucius led his half into a trap, and Fabius had to rescue him.
 
 ## 4. Theme and mapping
@@ -40,7 +50,7 @@ When something isn't covered here, choose the option that changes the rules leas
 | Mechanic (engine term) | Fiction |
 |---|---|
 | The vessel (`s.p`) | **The army** you share |
-| You | The cautious consul |
+| You | The cautious consul, the first woman to hold the office |
 | The automaton | Your co-consul |
 | `turn` | A **day** of the campaign. Odd days are yours, even days his (see 5) |
 | Energy | **Supplies** |
@@ -112,7 +122,14 @@ Optional and off by default. Sparse: marching feet, a horn at handover, a gate a
   - "Day 4. Command passed to the consul [name]. The army marched three stages toward the hill fort. The town of Velia was sacked in passing."
   - "Day 5. Command resumed. The bridge at the ford was burned on our instructions."
 - Rewrite the guide in this voice, keeping every rule it currently explains.
-- Name the co-consul (fictional, Latin-sounding) and give him a one-line description that matches his rule.
+- Name the co-consul (fictional, Latin-sounding) and give him a one-line description that matches his rule. (Done in Phase 1: Titus Vellor.)
+- **[DECIDED]** The player character is a woman and the first female consul. Refer to her in the third person with she/her in dispatches and records. In the Senate's official voice, prefer her title and name ("the consul [name]") over anything that singles her out.
+- **[OPEN]** Her name and portrait. Give her a fictional, Latin-sounding name in the same register as Vellor's; the owner chooses.
+- **[DECIDED]** Never state or explain the condescension (section 1.1). Records treat the two consuls with exactly the same formality, which is what lets the player notice who gets credited for what. Example lines (tone, not final copy):
+  - "Day 5. Under the command of the consuls, the town of Arvena entered into alliance with the republic."
+  - "Day 8. Command passed to the consul Vellor. The army advanced four stages toward the enemy. The town of Velia was lost."
+  - "The Senate thanks the consul Vellor for his energy in the field."
+
 
 ## 8. Mechanics roadmap
 
@@ -145,10 +162,18 @@ The board is identical every time. Candidates: generated layouts checked by a so
 ### 8.7 Meta layer [OPEN, later]
 Ideas only; don't build without owner sign-off:
 - **The Senate between campaigns:** report your results, gain or lose standing, and influence who you're paired with next year.
-- **The cursus honorum as progression:** a career of offices across a run of campaigns.
+- **The cursus honorum as progression:** a career of offices across a run of campaigns. Note that she already holds the highest regular office; the natural long arc is the sole command the Senate keeps not giving her (1.1).
 - A possible shared world with the code-name-ARCHIMEDES game (a provincial governor in the same republic).
 
-### 8.8 Smaller ideas [OPEN]
+### 8.8 The Senate's credit [EXPERIMENT]
+The Senate's record attributes outcomes the way the arrangement predicts. Towns secured on your days are credited to "the consuls" or to the command jointly. Losses on his days are recorded neutrally, without blame on him ("the town was lost"), or are attributed to the command as a whole. End-of-season dispatches thank him by name for energy, daring or zeal.
+
+- Start as **presentation only**: the dispatch log and end-of-season text. It must not change any rule, score or win condition, so the solver results in section 5 stay valid.
+- If it works, a later variant could tie it to the meta layer (8.7), e.g. Senate standing that grows from credited results, so that his share of the credit affects who you are paired with next year. Don't build that without owner sign-off.
+- Write every line in the official voice of section 7. The text must never point out the unfairness; the player sees it by comparing the board with the record.
+- Behind a switch, with the current neutral log still available.
+
+### 8.9 Smaller ideas [OPEN]
 - He leaves scorched ground behind him, so the board degrades over the season.
 - Lock variants: a one-way pass, or a decoy that lures him toward a false target.
 - Final title.
@@ -162,11 +187,19 @@ Do them in order. Each phase ends with tests passing, a production build, and a 
 - His route shown as his orders; supplies-as-fuel made explicit (6.2).
 - **Acceptance:** `engine.js` behaviour unchanged (existing tests pass untouched); every rule in section 5 is still visible and explained in fiction; works offline, in portrait, and with reduced motion.
 
+### Phase 1b: The appointment (copy only, no rule changes)
+Phase 1 shipped before the framing in section 1.1 was decided. Add it to the existing theme:
+- An introduction (first launch and guide) that presents the appointment in the Senate's official voice.
+- The player's consul given a name and portrait once the owner chooses (section 7), shown alongside Vellor's.
+- Dispatches and records reviewed against section 7: she/her for the player's consul, identical formality for both consuls, no commentary.
+- **Acceptance:** as Phase 1. `engine.js` unchanged, all tests pass, save format unchanged.
+
 ### Phase 2: Measurement tooling
 - A solver over `engine.js` (the state space is small enough for exhaustive search) that reports winnability, number of winning states and earliest win. It is reused to validate every later variant and generated board.
 
 ### Phase 3: Experiments
 - 8.3, 8.4 and 8.5, each behind a switch, with tests, and solver results reported for each.
+- 8.8 (the Senate's credit), presentation only, behind a switch.
 
 ### Phase 4: Variety and meta [OPEN until the owner chooses]
 - Whatever the owner picks from 8.6–8.8.
@@ -188,3 +221,4 @@ Do them in order. Each phase ends with tests passing, a production build, and a 
 - No real historical persons as characters.
 - No multiplayer.
 - No jokes in the writing (see section 2).
+- No commentary on the appointment: no speeches, no characters explaining that it is unfair, no in-game text calling it sexism (section 1.1). The arrangement makes the point.
