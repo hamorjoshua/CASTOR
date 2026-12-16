@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = `castor:${scope}:`;
-const cacheName = prefix + '453465732e1d';
-const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/player-BDeD-PGN.webp","assets/cinzel-DMUuCU8H.woff2","assets/source-serif-4-DMe4EKeb.woff2","assets/source-serif-4-italic-B-rCj6ir.woff2","assets/atlas-C1oxGhsw.webp","assets/campaign-CtPcjj7U.webp","assets/war-camps-DikWlLhE.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/index-DZrEaD5e.css","assets/index-B1jBsuB5.js"].map((path) => new URL(path, scope).href);
+const cacheName = prefix + 'f9596f5a1baa';
+const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/player-BDeD-PGN.webp","assets/cinzel-DMUuCU8H.woff2","assets/source-serif-4-DMe4EKeb.woff2","assets/source-serif-4-italic-B-rCj6ir.woff2","assets/atlas-C1oxGhsw.webp","assets/campaign-CtPcjj7U.webp","assets/vellor-BUiLo4e2.webp","assets/war-camps-DikWlLhE.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/index-BT2R2Jvl.css","assets/index-1nuMfjo8.js"].map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', (event) => {
