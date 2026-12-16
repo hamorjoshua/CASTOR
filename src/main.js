@@ -118,6 +118,7 @@ async function commit(s) {
   board.inert = true;
   board.querySelector('.day').innerHTML = `<h2>${icon('sun')}Day ${s.turn + 1} <small>of 12</small></h2><span>Vellor’s command</span>`;
   board.querySelector('.standard').classList.add('consul');
+  board.querySelector('.art.portrait').classList.add('advance');
   try {
     await march(s.p, orders.path);
   } finally {
