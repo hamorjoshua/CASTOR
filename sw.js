@@ -1,8 +1,8 @@
 
 const scope = self.registration.scope;
 const prefix = `castor:${scope}:`;
-const cacheName = prefix + 'f9596f5a1baa';
-const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/player-BDeD-PGN.webp","assets/cinzel-DMUuCU8H.woff2","assets/source-serif-4-DMe4EKeb.woff2","assets/source-serif-4-italic-B-rCj6ir.woff2","assets/atlas-C1oxGhsw.webp","assets/campaign-CtPcjj7U.webp","assets/vellor-BUiLo4e2.webp","assets/war-camps-DikWlLhE.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/index-BT2R2Jvl.css","assets/index-1nuMfjo8.js"].map((path) => new URL(path, scope).href);
+const cacheName = prefix + '7b021e8261d4';
+const urls = ["index.html","icons/192.png","icons/512.png","icons/apple.png","icons/maskable.png","manifest.webmanifest","assets/player-BDeD-PGN.webp","assets/cinzel-DMUuCU8H.woff2","assets/source-serif-4-DMe4EKeb.woff2","assets/source-serif-4-italic-B-rCj6ir.woff2","assets/atlas-C1oxGhsw.webp","assets/campaign-CtPcjj7U.webp","assets/war-camps-DikWlLhE.webp","assets/vellor-BUiLo4e2.webp","assets/Regular-SvqfeLYq.woff","assets/Bold-BE72Y0Oc.woff","assets/index-BT2R2Jvl.css","assets/index-BsKmBWk3.js"].map((path) => new URL(path, scope).href);
 const index = new URL('index.html', scope).href;
 
 self.addEventListener('install', (event) => {
@@ -13,7 +13,19 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('message', event => {
   if (event.data === 'activate-update') event.waitUntil(self.skipWaiting());
+  if (event.data === 'clean-caches') event.waitUntil(cleanCaches());
 });
+
+// Each page asks for this once it has loaded. Older caches stay while another window may still need them,
+// or while a newer version is downloading or waiting, because its cache would look out of date from here.
+async function cleanCaches() {
+  const keys = await caches.keys();
+  const windows = (await self.clients.matchAll({includeUncontrolled:true})).filter(client => client.url.startsWith(scope));
+  if (windows.length > 1 || self.registration.installing || self.registration.waiting) return;
+  for (const key of keys) {
+    if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+  }
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
