@@ -44,9 +44,9 @@ function roads(s, avoid = []) {
       routes.set(q,[...routes.get(p),q]); queue.push(q);
     }
   }
-  return (targets, motive) => {
+  return (targets, motive, priority = () => 0) => {
     const [target] = targets.filter(p => routes.has(p))
-      .sort((a,b) => routes.get(a).length - routes.get(b).length || a - b);
+      .sort((a,b) => priority(b) - priority(a) || routes.get(a).length - routes.get(b).length || a - b);
     if (target != null) return {target, motive, route: routes.get(target)};
   };
 }
@@ -81,7 +81,18 @@ function coward(s) {
   return s.hp < 6 ? retreat ?? shelter : shelter ?? retreat;
 }
 
-const policies = {glory, greedy, coward};
+// The five junctions on the fixed board have three or four approaches.
+// Closing an approach changes their prestige without moving the junction.
+const junctions = [2, 10, 12, 14, 22];
+function vain(s) {
+  const choose = roads(s);
+  const stages = junctions.filter(p => p !== s.p);
+  const audience = stages.filter(p => neighbors(p).some(q => goals.includes(q) && !s.goals.includes(q)));
+  const visibility = p => neighbors(p).filter(q => q !== s.lock).length;
+  return choose(audience, 'ovation', visibility) ?? choose(stages, 'display', visibility);
+}
+
+const policies = {glory, greedy, coward, vain};
 export const personalities = Object.keys(policies);
 
 export function forecast(state) {

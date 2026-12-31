@@ -95,6 +95,29 @@ test('Cavor refuses unsafe roads, even if the only alternative is to halt', () =
   assert.deepEqual(flight.state.cd, [0, 1, 0, 0]);
 });
 
+test('Orlen wants a new crossroads, preferring allied spectators over more approaches', () => {
+  const opening = plan('vain');
+  assert.deepEqual(opening.aims, [{target: 2, motive: 'display'}]);
+  assert.deepEqual(opening.path, [7, 2]);
+  assert.equal(opening.supplies.hold, 3);
+  const league = {score: 3, goals: [9, 15, 23]};
+  const audience = plan('vain', {...league, p: 17, energy: 0});
+  assert.deepEqual(audience.aims, [{target: 2, motive: 'ovation'}]);
+  assert.deepEqual(audience.path, [12]);
+  assert.deepEqual(plan('vain', {...league, p: 2}).path, [7, 12]);
+});
+
+test('garrisoning B3 demotes C3 without blocking the march from C2', () => {
+  const start = initialState('vain');
+  const north = {type: 'step', to: 7};
+  const posted = simulateAction(start, {type: 'lock', to: 11});
+  const open = simulateAction(start, north);
+  const closed = simulateAction(posted, north);
+  assert.ok(legal(closed, {type: 'step', to: 12}));
+  assert.deepEqual(forecast(open).path, [12]);
+  assert.deepEqual(forecast(closed).path, [2]);
+});
+
 for (const id of personalities) {
   test(`${id} keeps the common move costs, immediate victory, season end and terminal state`, () => {
     const start = initialState(id);
