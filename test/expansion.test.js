@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chargers, forecast, initialState, legal, neighbors, personalities, simulateAction} from '../src/engine.js';
 import {intention} from '../src/campaign.js';
 import {consuls} from '../src/consuls.js';
-import {studyOpenings} from '../tools/openings.js';
+import {compareOpenings, studyOpenings} from '../tools/openings.js';
 
 const campaigns = {
   glory: {
@@ -85,6 +85,14 @@ function replay(id, line) {
   }
   return s;
 }
+
+test('opening comparisons align identical orders, even if returned in a different order', () => {
+  const opening = (to, day) => ({line: [{type: 'step', to}], earliestWinDay: day});
+  const a = {earliestWinDay: 5, openings: [opening(7, 5), opening(11, 9), opening(13, null), opening(17, 7)]};
+  const b = {earliestWinDay: 7, openings: [opening(17, 9), opening(13, 7), opening(11, null), opening(7, 7)]};
+  assert.deepEqual(compareOpenings({a, b}), {only: {a: 1, b: 1}, shared: 2, fastestWithAll: 1});
+  assert.throws(() => compareOpenings({a, b: {...b, openings: []}}), /different opening orders/);
+});
 
 for (const [id, expected] of Object.entries(campaigns)) {
   test(`${id} exhausts the fixed board and replays an earliest victory`, () => {

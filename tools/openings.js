@@ -33,3 +33,30 @@ export function studyOpenings(personality, {onHandover} = {}) {
   }));
   return {...result, openings};
 }
+
+// The fixed board gives every consul the same canonical day-one drafts.
+// Join on the actual orders so the comparison is independent of display order.
+export function compareOpenings(reports) {
+  const ids = Object.keys(reports);
+  const only = Object.fromEntries(ids.map(id => [id, 0]));
+  const positions = new Map();
+  for (const id of ids) {
+    for (const {line, earliestWinDay} of reports[id].openings) {
+      const key = JSON.stringify(line);
+      if (!positions.has(key)) positions.set(key, new Map());
+      positions.get(key).set(id, earliestWinDay);
+    }
+  }
+
+  let shared = 0, fastestWithAll = 0;
+  for (const days of positions.values()) {
+    if (days.size !== ids.length) throw new Error('Campaigns have different opening orders');
+    const viable = ids.filter(id => days.get(id) !== null);
+    if (viable.length === 1) only[viable[0]]++;
+    if (viable.length === ids.length) {
+      shared++;
+      if (ids.every(id => days.get(id) === reports[id].earliestWinDay)) fastestWithAll++;
+    }
+  }
+  return {only, shared, fastestWithAll};
+}

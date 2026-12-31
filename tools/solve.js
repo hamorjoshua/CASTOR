@@ -1,7 +1,7 @@
 import {parseArgs} from 'node:util';
 import {initialState, original, personalities} from '../src/engine.js';
 import {solve} from './solver.js';
-import {studyOpenings} from './openings.js';
+import {compareOpenings, studyOpenings} from './openings.js';
 
 const {values} = parseArgs({options: {
   json: {type: 'boolean'},
@@ -36,4 +36,12 @@ for (const id of values.all ? personalities : [selected]) {
     console.log('Immediate defeats:', immediate.length);
   }
 }
-if (values.json) console.log(JSON.stringify(values.all ? reports : reports[selected], null, 2));
+if (values.json) {
+  console.log(JSON.stringify(values.all ? reports : reports[selected], null, 2));
+} else if (values.all && values.openings) {
+  const {only, shared, fastestWithAll} = compareOpenings(reports);
+  console.log('\nDay-one handovers across campaigns');
+  for (const id of personalities) console.log(`  Winnable only with ${id}: ${only[id]}`);
+  console.log('  Winnable with every consul:', shared);
+  console.log('  Earliest victory possible with every consul:', fastestWithAll);
+}
