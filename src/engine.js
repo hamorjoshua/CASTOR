@@ -34,7 +34,8 @@ function enter(s,auto) {
     if (i !== -1 && !s.cd[i]) { s.energy = Math.min(6,s.energy+(auto?2:3)); s.cd[i] = 2; }
   }
 }
-// Breadth first, in compass order. A consul can also refuse certain roads.
+// Breadth first in neighbors' north, west, east, south order. A consul can
+// refuse certain roads, or rank a destination above a nearer one.
 function roads(s, avoid = []) {
   const routes = new Map([[s.p,[]]]), queue = [s.p];
   for (let i=0; i<queue.length; i++) {
@@ -57,19 +58,21 @@ function glory(s) {
   return roads(s)(s.scars, 'battle');
 }
 
-function greedy(s) {
-  const nearest = roads(s);
-  // Two or fewer in camp, plus the day's forage. Take one depot first.
-  if (s.energy <= 3) {
+function greedy(s, inCamp) {
+  // No profit beyond a camp that would stop the march. With only forage
+  // to spend, he insists on an immediate return on that first step.
+  const nearest = roads(s, s.scars);
+  const forageOnly = inCamp === 0;
+  if (inCamp <= 2) {
     const ready = chargers.filter((p, i) => !s.cd[i] && p !== s.p);
     const depot = nearest(ready, 'provisions');
-    if (depot) return {...depot, then: plunder};
+    if (depot && (!forageOnly || depot.route.length === 1)) {
+      return {...depot, followUp: next => roads(next, next.scars)(next.goals, 'plunder')};
+    }
   }
-  return nearest(s.goals, 'plunder');
-}
-
-function plunder(s) {
-  return roads(s)(s.goals, 'plunder');
+  const town = nearest(s.goals, 'plunder');
+  if (forageOnly && town?.route.length !== 1) return {target: s.p, motive: 'wait', route: []};
+  return town;
 }
 
 function coward(s) {
@@ -84,12 +87,14 @@ function coward(s) {
 // The five junctions on the fixed board have three or four approaches.
 // Closing an approach changes their prestige without moving the junction.
 const junctions = [2, 10, 12, 14, 22];
+export const approaches = (s, p) => neighbors(p).filter(q => q !== s.lock).length;
+
 function vain(s) {
   const choose = roads(s);
-  const stages = junctions.filter(p => p !== s.p);
-  const audience = stages.filter(p => neighbors(p).some(q => goals.includes(q) && !s.goals.includes(q)));
-  const visibility = p => neighbors(p).filter(q => q !== s.lock).length;
-  return choose(audience, 'ovation', visibility) ?? choose(stages, 'display', visibility);
+  const venues = junctions.filter(p => p !== s.p);
+  const audience = venues.filter(p => neighbors(p).some(q => goals.includes(q) && !s.goals.includes(q)));
+  const visibility = p => approaches(s, p);
+  return choose(audience, 'ovation', visibility) ?? choose(venues, 'display', visibility);
 }
 
 const policies = {glory, greedy, coward, vain};
@@ -107,13 +112,14 @@ export function forecast(state) {
 
   let choose = policies[s.personality ?? original];
   while (choose && s.energy) {
-    const plan = choose(s) ?? {target: s.p, motive: 'blocked', route: []};
+    const plan = choose(s, state.energy) ?? {target: s.p, motive: 'blocked', route: []};
     aims.push({target: plan.target, motive: plan.motive});
     if (!plan.route.length && plan.motive === 'battle') enter(s, true);
     for (const p of plan.route) {
       s.p = p;
       path.push(p);
-      const before = --s.energy;
+      s.energy--;
+      const before = s.energy;
       enter(s, true);
       supplies.depots += Math.max(0, s.energy - before);
       // A sacked town immediately becomes a camp. As in the original
@@ -121,7 +127,7 @@ export function forecast(state) {
       if (s.energy && s.scars.includes(p)) enter(s, true);
       if (!s.energy) break;
     }
-    choose = plan.then;
+    choose = plan.followUp;
   }
   supplies.march = path.length;
   supplies.hold = s.energy;

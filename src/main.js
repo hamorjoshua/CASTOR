@@ -1,21 +1,24 @@
 import {simulateAction, legal, forecast, neighbors} from './engine.js';
-import {render, button, stat, onCommand, modal, close, save, load} from './shell.js';
-import {newCampaign, migrate, saveVersion, dispatches, stages, coord, stores, warning, outcome} from './campaign.js';
+import {render, button, stat, onCommand, close, save, load} from './shell.js';
+import {newCampaign, migrate, validCampaign, saveVersion, dispatches, coord} from './campaign.js';
 import {map, march} from './map.js';
-import {fieldGuide, showJournal} from './guide.js';
-import {art, icon} from './symbols.js';
-import playerPortrait from './art/player.webp';
+import {fieldGuide, showJournal, chooseConsul} from './guide.js';
+import {icon} from './symbols.js';
+import {colleague} from './consuls.js';
+import {forecastPanel} from './orders.js';
 import './campaign.css';
 
 const saveKey = 'castor.run';
 let campaign = load(saveKey, newCampaign, saveVersion, migrate);
+if (!validCampaign(campaign)) campaign = newCampaign();
 let draft = [campaign.army];
 let mode = 'step';
 let handingOver = false;
 
 const header = `<header>
   <h1>Two Consuls</h1>
-  <nav aria-label="Campaign records">
+  <nav aria-label="Campaign">
+    ${button('new', icon('consuls') + '<span>Co-consuls</span>' + icon('down'), {cls: 'roster'})}
     ${button('journal', icon('scroll') + '<span>Dispatches</span>')}
     ${button('help', icon('book') + '<span>Field guide</span>')}
   </nav>
@@ -29,32 +32,6 @@ function resources(s) {
     ${resource('grain', 'Supplies', s.energy, 6)}
     ${resource('strength', 'Strength', s.hp, 6)}
   </dl>`;
-}
-
-function forecastPanel(s, orders) {
-  if (s.status !== 'playing') {
-    return `<section class="orders result">
-      <h3>${s.status === 'won' ? 'Victory' : 'Defeat'}</h3>
-      <p>${outcome(s)}</p>
-    </section>`;
-  }
-  const {state: next, path} = orders;
-  const danger = next.status === 'lost' || s.hp > next.hp;
-  const plan = path.length ? `He marches ${stages(path.length)} to ${coord(next.p)}.` :
-    (s.hp > next.hp ? `Assault at ${coord(s.p)} · 0 stages` : `Hold at ${coord(s.p)} · 0 stages`);
-  return `<section class="orders">
-    <div class="forecast">
-      ${art('portrait')}
-      <div>
-        <h3>Vellor’s orders <span>Day ${s.turn + 1}</span></h3>
-        <p class="plan">${plan}</p>
-        <p class="stores">${icon('grain')}${stores(s, path)}</p>
-        <span class="sr-only">Route: ${[s.p, ...path].map(coord).join(' to ')}</span>
-      </div>
-      <img class="portrait player" src="${playerPortrait}" alt="You, the consul in white">
-    </div>
-    <p class="verdict ${danger ? 'danger' : ''}">${icon(danger ? 'warn' : 'tick')}${warning(s, next)}</p>
-  </section>`;
 }
 
 function controls(s) {
@@ -95,7 +72,7 @@ function draw() {
         <p class="objective">${s.status === 'playing' ? 'Secure all four towns before the season ends.' : 'The Senate has received the final report.'}</p>
         ${resources(s)}
       </section>
-      ${map(s, mode, orders.path)}
+      ${map(s, mode, orders.path, orders.aims)}
       <div class="report" role="status">${forecastPanel(s, orders)}</div>
       ${controls(s)}
     </div>`);
@@ -116,7 +93,7 @@ async function commit(s) {
   handingOver = true;
   const board = document.querySelector('.campaign');
   board.inert = true;
-  board.querySelector('.day').innerHTML = `<h2>${icon('sun')}Day ${s.turn + 1} <small>of 12</small></h2><span>Vellor’s command</span>`;
+  board.querySelector('.day').innerHTML = `<h2>${icon('sun')}Day ${s.turn + 1} <small>of 12</small></h2><span>${colleague(s).name}’s command</span>`;
   board.querySelector('.standard').classList.add('consul');
   board.querySelector('.art.portrait').classList.add('advance');
   try {
@@ -130,15 +107,13 @@ async function commit(s) {
 onCommand(async id => {
   if (handingOver) return;
   const s = draft.at(-1);
-  if (id === 'help') return fieldGuide();
+  if (id === 'help') return fieldGuide(s);
   if (id === 'journal') return showJournal(campaign.journal, campaign.army);
-  if (id === 'new') {
-    return modal('New campaign?', '<p>The current campaign and its dispatches will be replaced.</p>',
-      button('close', 'Cancel') + button('reset', 'Begin', {cls: 'primary'}));
-  }
+  if (id === 'new') return chooseConsul(s, draft.length > 1 || campaign.journal.length > 0 || s.turn > 1);
   if (id === 'reset') {
+    const selected = document.querySelector('#dialog [name="consul"]:checked').value;
     close();
-    store(newCampaign());
+    store(newCampaign(selected));
   } else if (id === 'step' || id === 'lock') {
     mode = id;
   } else if (id === 'undo' && draft.length > 1) {

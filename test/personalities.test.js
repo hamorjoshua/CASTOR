@@ -40,22 +40,33 @@ test('Maro chooses plunder with three in camp, a depot first with two', () => {
 test('Maro skips empty stores, the current square and roads closed by a garrison', () => {
   const empty = plan('greedy', {p: 2, energy: 2, cd: [1, 2, 1, 2]});
   assert.deepEqual(empty.aims, [{target: 1, motive: 'plunder'}]);
-  const here = plan('greedy', {p: 3, energy: 0});
+  const here = plan('greedy', {p: 3, energy: 1});
   assert.deepEqual(here.aims, [{target: 5, motive: 'provisions'}]);
-  assert.deepEqual(here.path, [2]);
+  assert.deepEqual(here.path, [2, 7]);
   const diverted = plan('greedy', {energy: 2, cd: [0, 1, 0, 0], lock: 7});
   assert.deepEqual(diverted.path, [13, 14, 19, 14, 9]);
   assert.deepEqual(diverted.aims.map(a => a.target), [19, 9]);
   assert.equal(diverted.state.status, 'lost');
 });
 
-test('an intervening camp stops Maro, and a full store cannot collect the whole yield', () => {
+test('with only forage, Maro demands an immediate prize and prefers grain to plunder', () => {
+  const wait = plan('greedy', {p: 3, energy: 0});
+  assert.deepEqual(wait.aims, [{target: 3, motive: 'wait'}]);
+  assert.deepEqual(wait.path, []);
+  assert.equal(wait.supplies.hold, 1);
+  assert.deepEqual(plan('greedy', {p: 2, energy: 0}).path, [3, 2, 1]);
+  assert.deepEqual(plan('greedy', {p: 2, energy: 0, cd: [1, 0, 0, 0]}).path, [1]);
+});
+
+test('Maro goes around camps and can spend more than six with a mid-march resupply', () => {
   const orders = plan('greedy', {p: 2, energy: 6, score: 3, goals: [9, 15, 23]});
   assert.deepEqual(orders.aims, [{target: 9, motive: 'plunder'}]);
-  assert.deepEqual(orders.path, [3, 4]);
-  assert.deepEqual(orders.supplies, {forage: 0, depots: 1, march: 2, assault: 5, hold: 0});
-  assert.equal(orders.state.hp, 4);
-  assert.equal(orders.state.energy, 2);
+  assert.deepEqual(orders.path, [7, 12, 13, 14, 9]);
+  const full = plan('greedy', {p: 0, energy: 6, score: 3, goals: [9, 15, 23]});
+  assert.deepEqual(full.path, [5, 10, 15]);
+  assert.deepEqual(full.supplies, {forage: 0, depots: 1, march: 3, assault: 4, hold: 0});
+  assert.equal(full.state.hp, 4);
+  assert.equal(full.state.status, 'lost');
 });
 
 test('Cavor uses the closest allied walls, breaking ties by row, then column', () => {
