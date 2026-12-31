@@ -4,11 +4,16 @@ import {solve} from './solver.js';
 // A single exhaustive search per consul. Walk the edges backwards from wins
 // in day order, so each position inherits its earliest attainable victory.
 // Include *all* incoming edges, even when several drafts end at the same camp.
-export function studyOpenings(personality, {onHandover} = {}) {
+export function studyOpenings(personality, {onHandover, onPosition, region} = {}) {
   const parents = [], wins = [], handovers = [];
+  const positions = onPosition && [];
   const result = solve({
-    start: initialState(personality),
+    start: initialState(personality, region),
     onTransition({state, line, action, child, id, childId}) {
+      if (positions) {
+        positions[id] ??= state;
+        positions[childId] ??= child;
+      }
       (parents[childId] ??= []).push(id);
       if (child.status === 'won') wins.push({id: childId, day: child.turn});
       if (action.type !== 'end') return;
@@ -28,6 +33,9 @@ export function studyOpenings(personality, {onHandover} = {}) {
       queue.push(...(parents[current] ?? []));
     }
   }
+  // Cross-check the independent, on-demand inquiry against the solved graph
+  // without making normal command-line reports keep every position in memory.
+  if (positions) positions.forEach((s, id) => onPosition(s, earliest[id] ?? null));
   const openings = handovers.map(({line, childId, immediateDefeat}) => ({
     line, immediateDefeat, earliestWinDay: earliest[childId] ?? null
   }));

@@ -2,9 +2,11 @@
 
 **Two Consuls** is the working title for this single-player campaign game. Two consuls share one army on alternate days. Secure four alliances before the season ends. Every supply you leave in camp fuels your colleague’s march.
 
-Choose **Co-consuls** to start a campaign with Titus Vellor, Lucan Maro, Aulus Cavor or Gaius Orlen. Vellor remains the default. The four colleagues share the same map, army, supply rules and victory conditions. Only their orders change. The [design spec](DESIGN.md) describes the original campaign and the experiment in section 8.4.
+Open **Campaigns**, choose one of six regions and appoint Titus Vellor, Lucan Maro, Aulus Cavor or Gaius Orlen. All 24 pairings are available from the start. The original campaign, Vellor in the Heartland, remains the default. Each region has a different arrangement of towns, camps, depots and barriers on a 5 × 5 board. The army, costs, season and victory conditions stay the same. The [design spec](DESIGN.md) describes the original campaign.
 
 Draft a march or garrison and watch the orders change. The arrow shows where your colleague will stop. A flag marks a more distant objective. His words explain the choice, and the forecast shows the route, supplies spent and consequences. Undo is available until you hand over command or confirm the result.
+
+After a confirmed defeat, open **Military inquiry**. **Last chance** identifies the first order after which no winning continuation existed. It lists the other legal orders and the earliest win each still allowed. **Compare consuls** shows what each colleague would have done with the same army. **Replay this decision** restores the original colleague and the editable draft just before the decisive order. Later orders and dispatches are discarded. During normal play the only prediction is the usual forecast of the next handover.
 
 ## Local development
 
@@ -16,16 +18,21 @@ Use Node.js 22.12+ on the 22.x line, or Node.js 24+.
 - `npm run build` creates the installable game in `dist/`.
 - `npm run preview` serves the build. For offline play, first load it over HTTPS or localhost and let the service worker finish installing.
 
-Starting a new campaign replaces the current one. Handover and confirmed results save the army, co-consul and dispatches in `castor.run` (version 3). Older saves resume with Vellor. Version 1 keeps the army and starts a fresh journal. Version 2 also keeps the dispatches. Reloading discards unconfirmed orders.
+Choosing **Begin campaign** replaces the current run. Handover and confirmed results save the region, army, colleague, exact order history and dispatches in `castor.run` (version 4). Reloading discards unconfirmed changes. After an inquiry replay it returns to the restored decision until you next seal a day. Each confirmed victory also records your fastest day for that pairing in `castor.victories` on this browser. Records never change the rules.
+
+Versions 1–3 resume in the Heartland. Versions 1 and 2 use Vellor. Version 3 keeps the selected colleague. Existing dispatches survive. Older saves lack an exact order history, so inquiries can only reconstruct decisions recorded from the point of import. If the last chance was already gone, the inquiry offers a fresh campaign with the same colleague.
 
 ## Campaign solver
 
-The solver runs in Node and is excluded from the browser build. The text reports keep solutions hidden.
+The exhaustive solver runs in Node. An independent search runs locally on demand for a military inquiry. Both use the same engine. The test suite checks their answers against one another for every reachable state. The text reports omit solution lines.
 
 - `npm run solve` runs the original campaign.
-- `npm run solve -- --personality greedy` selects one campaign. The other IDs are `glory`, `coward` and `vain`.
-- `npm run solve -- --all --openings` measures all four campaigns and checks which day-one handovers can still lead to victory.
-- `npm run --silent solve -- --all --openings --json` includes a winning line for each consul and every opening with its earliest achievable victory day. A single campaign retains the original JSON report shape when `--openings` is omitted.
+- `npm run solve -- --region granaries --personality greedy` selects one pairing. The other colleague IDs are `glory`, `coward` and `vain`.
+- `npm run solve -- --region pass --all --openings` measures one region with all four consuls. The region IDs are `heartland` (default), `pass`, `granaries`, `frontier`, `peninsula` and `crossroads`.
+- `npm run solve -- --atlas --openings` solves all 24 campaigns and compares viable day-one handovers within each region.
+- `npm run --silent solve -- --atlas --openings --json` includes an earliest winning line and every opening with its earliest achievable victory day, grouped by region and colleague. The single-campaign and `--all` JSON formats remain compatible.
+
+The [geographical study](REGIONS.md) gives results for all 24 campaigns and details of the military inquiry. The original Heartland benchmarks follow.
 
 | Co-consul | Reachable states | Winning states | Earliest win | Viable day-one handovers |
 | --- | ---: | ---: | ---: | ---: |
@@ -34,11 +41,11 @@ The solver runs in Node and is excluded from the browser build. The text reports
 | Cavor · The Coward | 53,055 | 83 | Day 9 | 106 of 399 |
 | Orlen · The Vain | 82,039 | 117 | Day 7 | 90 of 399 |
 
-See the [campaign comparison](CAMPAIGNS.md) for the decision rules, victory counts by day and testing method. Its final sections reveal openings and complete solutions.
+See the [Heartland comparison](CAMPAIGNS.md) for the decision rules, victory counts by day and testing method. Its final sections reveal openings and complete solutions.
 
 The search includes the starting position, intermediate orders and terminal results. Each handover is one engine action that resolves the co-consul’s entire day. Different sequences reaching the same state count once. The search ignores only the cosmetic `note` field. These counts do not measure the probability of winning.
 
-Use `solve()` from [tools/solver.js](tools/solver.js) for automated checks. Pass `solve({start})` for a particular engine state or `solve({rules, start, actions})` for a different board or rule set. The rules supply `initialState()` when no start is provided, `legal(state, action)` and `simulateAction(state, action)`. The default candidate generator uses `rules.neighbors(state.p)` for marches and garrisons and always offers handover. Supply an iterable of candidates via `actions(state, rules)` for variants with different orders.
+Use `solve()` from [tools/solver.js](tools/solver.js) for automated checks. Pass `solve({start})` for a particular engine state or `solve({rules, start, actions})` for a different board or rule set. The rules supply `initialState()` when no start is provided, `legal(state, action)` and `simulateAction(state, action)`. The default candidate generator uses `rules.neighbors(state.p, state)` for marches and garrisons and always offers handover. Supply an iterable of candidates via `actions(state, rules)` for variants with different orders.
 
 Use deterministic, JSON-serializable states with stable field order, `turn` for the day and `status` for the outcome. The solver compares days across all wins and returns a shortest action sequence for the earliest winning day. For an unwinnable position, both `earliestWinDay` and `winningLine` are `null`.
 

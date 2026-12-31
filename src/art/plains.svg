@@ -15,10 +15,6 @@
       <use href="#meadow" transform="translate(100 200) scale(-1)"/>
       <use href="#meadow" transform="translate(100 200) scale(1 -1)"/>
     </pattern>
-    <path id="road" fill="none" d="M48-12Q41 22 54 56T49 140Q40 173 54 205T47 297Q40 329 54 361T51 428T53 512M253-10Q239 41 253 90T249 173Q240 216 253 251T249 336Q242 362 253 405T248 510M449-8Q459 37 447 80T451 175Q458 195 449 244T450 340Q457 379 448 408T450 515"/>
-    <g id="roads"><use href="#road"/><use href="#road" transform="rotate(90 250 250)"/></g>
   </defs>
   <path fill="url(#field)" opacity=".56" d="M0 0h500v500H0z"/>
-  <use href="#roads" stroke="#9f7940" opacity=".17" stroke-width="7" stroke-dasharray="15 1 9 .7"/>
-  <use href="#roads" stroke="#ffefc5" opacity=".78" stroke-width="5"/>
 </svg>
