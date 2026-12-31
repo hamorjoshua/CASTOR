@@ -1,0 +1,366 @@
+/* Both engraved sheets are three by two. Decorative art carries no game
+   information that isn't also set in type. */
+.castor .art.regalia { background-image: url('./art/ceremony.webp'); }
+.castor .art.medal { background-image: url('./art/decorations.webp'); }
+.castor .regalia.wax, .castor .medal.pass { background-position: 50% 0; }
+.castor .regalia.scroll, .castor .medal.granaries { background-position: 100% 0; }
+.castor .regalia.triumphal, .castor .medal.frontier { background-position: 0 100%; }
+.castor .regalia.fallen, .castor .medal.peninsula { background-position: 50% 100%; }
+.castor .regalia.tribunal, .castor .medal.crossroads { background-position: 100% 100%; }
+.castor .art.portrait.dismissed {
+  background-image: url('./art/dismissal.webp');
+  background-size: 200% 200%;
+}
+.castor .portrait.dismissed.greedy { background-position: 100% 0; }
+.castor .portrait.dismissed.coward { background-position: 0 100%; }
+.castor .portrait.dismissed.vain { background-position: 100% 100%; }
+
+/* The hinge runs between the two leaves regardless of which consul leads. */
+.castor .tablet {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+.castor .tablet::before, .castor .tablet::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 7px);
+  width: 12px;
+  height: 6px;
+  z-index: 1;
+  border: 1px solid #50371c;
+  border-radius: 2px;
+  background: linear-gradient(#987036, #f6da90, #94612b);
+  box-shadow: 0 1px 2px #593418;
+}
+.castor .tablet::before { top: 16%; }
+.castor .tablet::after { bottom: 16%; }
+.castor .leaf {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqi;
+  min-width: 0;
+  padding: 9px 4px;
+  border-radius: 3px;
+  color: #493318;
+  background: linear-gradient(#90662a1c, #a57a3638), url('./art/atlas.webp') center / cover;
+  border: 1px solid #563716;
+  box-shadow: inset 0 0 0 1px #a47837, inset 0 0 0 3px #664125, inset 0 0 0 4px #e7b862, inset 0 1px 10px 3px #5c361547;
+}
+.castor .leaf.appointed {
+  color: #fff4d6;
+  background: linear-gradient(#812c1cea, #671b12ee), url('./art/atlas.webp') center / cover;
+}
+.castor .leaf .portrait { width: clamp(35px, 13cqi, 58px); }
+.castor .leaf b { display: block; font: 700 clamp(14px, 4.65cqi, 19px)/1.2 var(--display); }
+.castor .term {
+  display: block;
+  font-size: clamp(11px, 3.55cqi, 15px);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.castor .appointed .term { color: #ffe1ac; }
+.castor .orders .tablet { margin: 9px -5px 0; }
+.castor .address {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  padding: 6px 0;
+}
+.castor .address h3 { font-size: clamp(14px, 4.15cqi, 18px); }
+.castor .address h3 span { margin-left: .3em; }
+.castor .address .intention { line-height: 1.2; min-height: 0; font-size: clamp(13px, 4.2cqi, 17px); }
+.castor .next-day { display: none; }
+.castor .choices [data-do="compare-routes"] { color: var(--accent); font-size: 15px; line-height: 1.12; }
+.castor .choices:has([data-do="compare-routes"]) { gap: 6px; }
+.castor .choices:has([data-do="compare-routes"]) button { padding-inline: 3px; gap: 4px; }
+.castor .choices:has([data-do="compare-routes"]) .cost { padding-left: 4px; }
+@media (max-width: 400px), (min-width: 820px) and (max-width: 1050px) {
+  .castor .choices:has([data-do="compare-routes"]) button { font-size: 14px; }
+  .castor .choices:has([data-do="compare-routes"]) button:nth-child(2) { flex: 1.22; }
+}
+@media (max-width: 359px) {
+  .castor .choices:has([data-do="compare-routes"]) button > .icon { display: none; }
+}
+
+/* Select a pair and see their mandates together before replacing a save. */
+.castor dialog:has(.assignment), .castor dialog:has(.routes) {
+  width: min(95vw, 580px);
+  max-width: calc(100vw - 14px);
+  max-height: 96dvh;
+  padding: clamp(14px, 3dvh, 25px) clamp(12px, 3vw, 25px);
+}
+.castor .province { display: none; }
+.castor .exercise { border-block: 1px solid var(--line); }
+.castor .exercise summary {
+  cursor: pointer;
+  padding: 12px 0;
+  min-height: 44px;
+  color: var(--accent);
+  font: 700 clamp(14px, 3.8vw, 17px)/1.3 var(--display);
+}
+.castor .exercise ol { font-weight: 650; font-size: 16px; padding-left: 1.5em; }
+.castor .exercise p:first-of-type { margin-top: 0; }
+.castor .mandate, .castor .decree { display: flex; align-items: center; gap: 12px; margin: 12px 0; line-height: 1.25; }
+.castor dialog:has(.decree) { width: min(95vw, 510px); max-height: 95dvh; }
+.castor .decree { border-block: 1px solid var(--line); padding: 8px 0; font-size: 16px; }
+.castor .decree b { display: block; font: 700 16px var(--display); margin-bottom: 3px; color: var(--accent); }
+.castor .decree .scroll { width: 66px; }
+.castor .wax { width: 46px; }
+.castor .commission .leaf {
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 8px;
+  text-align: center;
+}
+.castor .commission .portrait { width: clamp(56px, 17cqi, 92px); margin-bottom: 5px; }
+.castor .commission .leaf b { font-size: clamp(13px, 4.2cqi, 19px); color: var(--accent); }
+.castor .commission .term { margin-top: 3px; font-size: clamp(13px, 3.8cqi, 16px); }
+.castor .commission .office {
+  font-weight: 700;
+  display: block;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+  font-size: clamp(13px, 3.75cqi, 16px);
+}
+.castor .character { flex: 1; font-size: clamp(13px, 3.6cqi, 16px); line-height: 1.2; text-wrap: balance; }
+.castor .assignment .counsel { font-style: italic; line-height: 1.3; }
+.castor .assignment + button { width: 100%; margin-top: 4px; }
+.castor dialog .dialog-actions .replace { flex: 1 0 100%; margin: 0; line-height: 1.2; }
+.castor .assignment ~ .dialog-actions .primary { flex: 1.8; }
+.castor dialog .assignment .medal { width: 32px; margin: 0; }
+.castor .selection { display: grid; gap: 8px; grid-template-columns: 1.35fr 1fr 1fr; margin: 8px 0 12px; }
+.castor .selection label { font-weight: 650; font-size: 14px; min-width: 0; }
+.castor .selection select {
+  display: block;
+  margin-top: 2px;
+  width: 100%;
+  min-height: 44px;
+  font: 600 16px 'Source Serif', Georgia, serif;
+  color: var(--ink);
+  border-radius: 3px;
+  border: 1px solid #987249;
+  padding: 4px;
+  background: #fff5dcad;
+}
+.castor .selection select:focus-visible { outline: 3px solid var(--target); }
+
+/* Route comparison is read-only. The campaign map always shows the incoming
+   consul, and both columns use the actual board frame, road network and key. */
+.castor dialog:has(.routes) { width: min(96vw, 680px); }
+.castor dialog h2 + .dismiss + .tablet { margin-top: 10px; }
+.castor .routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.castor .route-report {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #ffefcb6e;
+  padding: 10px;
+}
+.castor .route-report.actual { border-color: var(--accent); box-shadow: inset 0 0 0 1px #91341d; }
+.castor .route-report h3 { text-align: center; margin: 0 0 10px; border: 0; padding: 0; }
+.castor .route-report h3 span { display: block; font: 600 15px 'Source Serif', Georgia, serif; }
+.castor .route-report.actual h3 { color: var(--accent); }
+.castor .route-report p { margin: 8px 0 0; line-height: 1.25; }
+.castor .route-report .road { font-weight: 650; }
+.castor .route-report .quote { font-style: italic; flex: 1; }
+.castor .route-report .effect { padding-top: 6px; border-top: 1px solid var(--line); font-weight: 600; }
+.castor .direction { margin: 10px 0 0; line-height: 1.3; }
+
+/* A handover can be skipped from the masthead or with Escape. */
+.castor nav .skip { min-width: 130px; color: var(--accent); }
+.castor .standard.consul .art.eagle { filter: none; }
+.castor .ceremony, .castor .citation { display: flex; align-items: center; gap: 10px; }
+.castor .commands:has(.ceremony) { position: relative; container-type: inline-size; }
+.castor .commands:has(.ceremony) > :not(.ceremony) { visibility: hidden; }
+.castor .ceremony {
+  position: absolute;
+  inset: 0;
+  justify-content: space-evenly;
+  text-align: center;
+  padding: 5px;
+  line-height: 1.25;
+  background: linear-gradient(110deg, #f1d69794, #ffedc5ba);
+  border-block: 3px double #95602c;
+}
+.castor .ceremony h3 { color: var(--accent); font-size: clamp(14px, 4.4cqi, 19px); }
+.castor .ceremony .eagle { width: min(20cqi, 74px); }
+.castor .ceremony .wax { width: 14cqi; }
+.castor .ceremony p { margin-top: 5px; font-size: clamp(14px, 4.5cqi, 18px); }
+@media (prefers-reduced-motion: no-preference) {
+  .castor .ceremony .wax { animation: imprint .38s ease-out both; }
+}
+@keyframes imprint {
+  from { opacity: 0; transform: scale(1.25) rotate(-10deg); }
+  to { opacity: 1; transform: none; }
+}
+.castor .triumph {
+  background: linear-gradient(110deg, #f6e1a999, #fff6ddc9);
+  border-color: #806128;
+}
+.castor .triumph h3 { color: var(--olive); }
+.castor .rout { background: linear-gradient(110deg, #b8593a20, #fff2d39e); border-color: #9f4a30; }
+.castor .citation { padding-block: 17px; }
+.castor .citation > .art:first-child { width: clamp(64px, 25cqi, 110px); }
+.castor .citation .portrait { width: 16cqi; }
+.castor .citation p { font-size: clamp(14px, 4.3cqi, 17px); line-height: 1.25; margin-top: 5px; }
+.castor .citation small { display: block; margin-top: 6px; font-style: italic; }
+.castor .honours .triumphal { width: clamp(28px, 8.4vw, 48px); }
+.castor .docket { display: flex; align-items: center; gap: 9px; }
+.castor .docket .tribunal { width: 42px; }
+.castor .hearing .opinion { border-left: 3px solid #98662e; padding-left: .7em; margin: 0 0 10px; }
+.castor .appointment-review { margin: 18px 0; }
+.castor .appointment-review table { width: 100%; border-collapse: collapse; font-size: 16px; }
+.castor .appointment-review caption { padding: 4px; font-style: italic; }
+.castor .appointment-review :is(th, td) { padding: 6px 4px; border-block: 1px solid var(--line); text-align: center; }
+.castor .appointment-review th:first-child { text-align: left; }
+.castor .appointment-review td { color: var(--olive); font-weight: 700; }
+.castor .appointment-review .impossible { color: var(--accent); }
+
+@media (max-width: 530px), (max-height: 770px) {
+  .castor dialog:has(.assignment), .castor dialog:has(.routes), .castor dialog:has(.decree) { padding: 12px; }
+  .castor .assignment ~ .dialog-actions, .castor .direction + .dialog-actions { margin-top: 10px; }
+  .castor .decree, .castor .mandate { gap: 8px; margin: 8px 0; font-size: 14px; }
+  .castor .decree b { font-size: 14px; }
+  .castor .decree .scroll { width: 44px; }
+  .castor .wax { width: 35px; }
+  .castor .commission .leaf { gap: 3px; padding: 11px 7px; }
+  .castor .assignment .counsel { font-size: 14px; margin: 8px 0; }
+  .castor .routes { margin-top: 7px; gap: 6px; }
+  .castor .route-report { padding: 7px; }
+  .castor .route-report h3 { margin-bottom: 5px; font-size: 15px; }
+  .castor .route-report h3 span, .castor .route-report p, .castor dialog .direction { font-size: clamp(13px, 3.5vw, 15px); }
+  .castor .route-report p { margin-top: 5px; }
+  .castor .route-report .axis { font-size: clamp(7px, 5.1cqw, 10px); }
+  .castor .route-report .fields { box-shadow: 0 0 0 1px #241406; }
+  .castor .route-report .frame { --rim: 6.2%; box-shadow: 0 2px 4px #532e152c; }
+  .castor .appointment-review { margin: 12px 0; }
+  .castor .appointment-review h3 { margin: 8px 0; font-size: 16px; }
+  .castor .appointment-review table, .castor .appointment-review p { font-size: 14px; }
+}
+@media (max-width: 510px) {
+  .castor .selection { grid-template-columns: 1fr 1fr; }
+  .castor .selection label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 359px) {
+  .castor dialog:has(.assignment, .routes) h2 { font-size: 18px; }
+  .castor .assignment ~ .dialog-actions button { font-size: 14px; }
+  .castor .leaf { gap: 6px; }
+  .castor .leaf .portrait { width: 33px; }
+  .castor .commission .portrait { width: 52px; }
+  .castor .inquiry-pages button { font-size: 13px; }
+  .castor .route-report p { font-size: 12px; }
+  .castor .route-report .road { font-size: 13px; }
+}
+@container handset (min-width: 375px) and (max-height: 870px) {
+  .castor #app > .campaign:has(.tablet) { --gap: 5px; }
+  .castor .campaign:has(.tablet) .leaf .portrait { width: 42px; }
+  .castor .campaign:has(.tablet) .resources { padding-block: 4px; }
+  .castor .campaign:has(.tablet) .hint { padding-block: 3px; }
+}
+@container handset (max-height: 805px) {
+  .castor .leaf { padding-block: 8px; }
+  .castor .orders .tablet { margin-top: 6px; }
+  .castor .address { padding: 4px 0; }
+}
+@container handset (max-height: 680px) {
+  .castor .leaf .portrait { width: 32px; }
+  .castor .leaf { padding-block: 7px; }
+  .castor .address .intention { font-size: 13px; }
+  .castor .citation { padding-block: 8px; }
+}
+@container handset (max-height: 620px) {
+  .castor .orders .tablet { margin-top: 4px; }
+  .castor .address { padding-block: 2px; }
+  .castor .address h3 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .castor .orders .next-day { display: inline; font-size: 10px; margin-left: 4px; }
+  .castor .leaf b { font-size: 13px; }
+  .castor .leaf { gap: 6px; }
+  .castor .address .intention { font-size: 12px; }
+  .castor .orders:has(.tablet) .projection { padding-block: 1px; }
+  .castor .citation > .art:first-child { width: 55px; }
+  .castor .citation { padding-block: 5px; }
+  .castor .citation p { font-size: 13px; margin-top: 2px; }
+  .castor .citation small { font-size: 12px; line-height: 1.15; margin-top: 2px; }
+  .castor .ceremony p { font-size: 13px; }
+}
+@media (min-width: 820px) and (max-height: 770px) {
+  .castor .campaign:has(.tablet) { row-gap: 12px; }
+  .castor .campaign:has(.tablet) :is(.resources, .verdict, .hint) { padding-block: 6px; }
+}
+
+/* Keep the actual appointments above the survey notes on short phones. */
+@media (max-width: 819px) and (max-height: 780px) {
+  .castor .assignment { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 6px; }
+  .castor .assignment .survey { display: contents; }
+  .castor .assignment .panorama { grid-area: 1 / 1; }
+  .castor .province {
+    display: block;
+    grid-area: 1 / 1;
+    align-self: end;
+    z-index: 1;
+    background: linear-gradient(transparent, #341902bb 40%, #241305f2);
+    color: #fff5ce;
+    font: 700 16px var(--display);
+    text-shadow: 0 1px 2px #271609;
+    padding: 20px 9px 5px;
+  }
+  .castor .assignment .briefing { order: 1; border-block: 1px solid var(--line); margin-bottom: 7px; }
+  .castor .assignment .briefing strong, .castor .selection + .assignment .province { display: none; }
+  .castor .selection + .assignment .panorama { max-height: 12dvh; }
+  .castor .selection + .assignment .commission .portrait { width: 45px; }
+  .castor .assignment .briefing p::before { content: 'Terrain · '; font-weight: 700; color: var(--accent); }
+}
+@media (max-width: 819px) and (max-height: 620px) {
+  .castor .selection + .assignment .panorama { grid-row: auto; order: 1; }
+  .castor .selection + .assignment .briefing { order: 2; }
+  .castor .selection + .assignment .mandate { margin-top: 0; }
+  .castor .selection { margin-block: 6px 8px; gap: 4px; }
+}
+
+/* Short screens can scroll the briefing without losing the confirmation
+   controls or the warning about replacing the current army. */
+@media (max-width: 819px), (max-height: 690px) {
+  .castor dialog:has(.assignment, .classic-options, .hearing) {
+    --edge: 12px;
+    padding-block: var(--edge);
+    scroll-padding-bottom: 110px;
+  }
+  .castor dialog:has(.assignment, .classic-options, .hearing) .dialog-actions {
+    position: sticky;
+    bottom: calc(-1 * var(--edge));
+    margin: 10px -5px 0;
+    padding: 8px 5px var(--edge);
+    margin-bottom: calc(-1 * var(--edge));
+    border-top: 1px solid var(--line);
+    background: #f7e9cc url('./art/atlas.webp') bottom / cover;
+    z-index: 4;
+  }
+}
+@media (min-width: 820px) {
+  .castor dialog:has(.assignment, .classic-options) { width: min(95vw, 920px); }
+  .castor .assignment, .castor .classic-options {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 10px 24px;
+    margin: 14px 0;
+  }
+  .castor :is(.assignment, .classic-options) .survey { grid-area: 1 / 1 / 3 / 2; margin: 0; }
+  .castor :is(.assignment, .classic-options) .briefing { border-bottom: none; padding-block: 20px 0; }
+  .castor .assignment .mandate { margin: 0; }
+  .castor .assignment .counsel { grid-column: 1 / -1; margin: 0; padding-top: 10px; border-top: 1px solid var(--line); }
+  .castor .assignment .best { grid-column: 1 / -1; margin: 0; }
+  .castor .commission .portrait { width: 72px; }
+  .castor .selection { max-width: 630px; }
+  .castor .classic-options .briefing { flex-direction: column-reverse; }
+  .castor .classic-options .thumbnail { width: clamp(120px, 16dvh, 180px); }
+  .castor .classic-options .candidate { padding: 10px; }
+}

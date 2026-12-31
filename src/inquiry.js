@@ -1,4 +1,4 @@
-import {forecast, legal, neighbors, personalities, simulateAction} from './engine.js';
+import {forecast, isTransfer, legal, neighbors, personalities, retain, simulateAction, transferDay} from './engine.js';
 import {geography, regions} from './geography.js';
 import {recordedStates, rewind} from './record.js';
 
@@ -20,10 +20,13 @@ function* options(s, marchOnly = false) {
 
 // Pack the live army into an integer instead of allocating a string for
 // every edge. The four remaining-town bits determine the score. Enemy
-// camps are fixed until a sack, which is terminal and never cached.
+// camps are fixed until a sack, which is terminal and never cached. Both
+// appointments AND the exact day matter, even for an identical army.
 function positionKey(s) {
   const {towns} = geography(s);
   let key = regions.indexOf(s.region) * personalities.length + personalities.indexOf(s.personality);
+  key = key * (personalities.length + 1) + personalities.indexOf(s.successor) + 1;
+  key = key * 12 + s.turn - 1;
   key = (key * 25 + s.p) * 26 + (s.lock ?? 25);
   key = (key * 7 + s.energy) * 7 + s.hp;
   for (const cooldown of s.cd) key = key * 3 + cooldown;
@@ -41,16 +44,8 @@ export function victorySearch() {
   return function earliest(s) {
     if (s.status === 'won') return s.turn;
     if (s.status === 'lost' || (s.turn === lastCommand && !s.energy)) return null;
-    // The calendar only limits the remaining time. An identical army can
-    // repeat a winning line in the same number of days. A failed search
-    // rules out later starts, but an earlier start deserves a fresh search.
     const key = positionKey(s);
-    const cached = memo.get(key);
-    if (cached?.days !== undefined) {
-      const day = s.turn + cached.days;
-      return day <= lastCommand ? day : null;
-    }
-    if (cached?.failsFrom <= s.turn) return null;
+    if (memo.has(key)) return memo.get(key);
 
     // On the last day a handover loses and a garrison can only remove
     // supplies and roads. Still list both in the inquiry's alternatives.
@@ -60,23 +55,22 @@ export function victorySearch() {
       if (day !== null && (best === null || day < best)) best = day;
       if (best === s.turn) break;
     }
-    memo.set(key, best === null ? {failsFrom: s.turn} : {days: best - s.turn});
+    memo.set(key, best);
     return best;
   };
 }
 
 // The decisive order is already proved unwinnable. Show how close the
-// surviving army could still get. Three allies is therefore a tight upper
-// bound, and an earlier visit to the same position covers every later one.
+// surviving army could still get. Three allies is therefore an upper bound.
 function mostAllies(start) {
-  const visited = new Map();
+  const visited = new Set();
   let best = start.score / 3;
   function visit(s) {
     best = Math.max(best, s.score / 3);
     if (best === 3 || s.status !== 'playing') return;
     const key = positionKey(s);
-    if (visited.get(key) <= s.turn) return;
-    visited.set(key, s.turn);
+    if (visited.has(key)) return;
+    visited.add(key);
     for (const order of options(s, s.turn === lastCommand)) {
       visit(simulateAction(s, order));
       if (best === 3) break;
@@ -84,6 +78,30 @@ function mostAllies(start) {
   }
   visit(start);
   return best;
+}
+
+// Compare the same orders up to the decisive choice or the day-five
+// handover, whichever came first. Beyond that point armies may be on
+// different squares. Never "keep" the original by giving him a position
+// only the successor reached, or silently skip an order he cannot follow.
+function reviewSuccession(actions, states, index, earliest) {
+  const transfer = actions.findIndex((a, i) => a.type === 'end' && isTransfer(states[i]));
+  const point = transfer < 0 ? index : Math.min(index, transfer);
+  const baseline = retain(states[point]);
+  let held = simulateAction(baseline, actions[point]);
+  const retainedDay = earliest(held);
+  const scheduledDay = earliest(states[point + 1]);
+  const opening = actions.findIndex(a => a.type === 'end');
+  const first = opening >= 0 && states[opening].turn === 1 ? {
+    scheduledDay: earliest(states[opening + 1]), retainedDay: earliest(retain(states[opening + 1]))
+  } : null;
+  const review = {point, transfer, scheduledDay, retainedDay, first};
+  for (let i = point + 1; i < actions.length && held.status === 'playing'; i++) {
+    const order = actions[i];
+    if (!legal(held, order)) return {...review, held, heldDay: earliest(held), unavailable: order};
+    held = simulateAction(held, order);
+  }
+  return {...review, held, heldDay: earliest(held)};
 }
 
 export function investigate(campaign) {
@@ -111,13 +129,19 @@ export function investigate(campaign) {
   const handover = campaign.orders.findIndex((a, i) => i >= index && a.type === 'end');
   const shared = handover < 0 ? before : states[handover];
   const comparisons = personalities.map(personality => {
-    const start = {...shared, personality};
+    // Compare the current term only. An appointment still in the future
+    // remains binding even when another consul holds the first term.
+    const start = {...retain(shared), personality};
+    if (shared.successor && shared.turn + 1 < transferDay && personality !== shared.successor) {
+      start.successor = shared.successor;
+    }
     const orders = forecast(start);
     return {start, orders, day: earliest(orders.state)};
   });
   const retry = rewind(campaign, states, index);
+  const succession = before.successor ? reviewSuccession(campaign.orders, states, index, earliest) : null;
   return {
     index, before, order, after, mostAllies: mostAllies(after), alternatives, comparisons, handover,
-    number: retry.checkpoint.length + 1, retry
+    number: retry.checkpoint.length + 1, retry, succession
   };
 }

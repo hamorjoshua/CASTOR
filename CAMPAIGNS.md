@@ -1,6 +1,6 @@
 # Two Consuls · The Heartland
 
-This study covers the original map. See [the geographical study](REGIONS.md) for all six regions and the post-defeat military inquiry.
+This study covers the original map in Classic. The [Succession study](SUCCESSION.md) measures what changes when a second colleague takes command. See [the geographical study](REGIONS.md) for all six regions and the post-defeat military inquiry.
 
 The same 399 positions can be handed over on day one in all four campaigns. **141 keep a victory possible with exactly one colleague.** Only 35 keep a victory possible with all four. No opening achieves the earliest possible victory in every campaign.
 

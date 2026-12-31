@@ -4,11 +4,11 @@ import {solve} from './solver.js';
 // A single exhaustive search per consul. Walk the edges backwards from wins
 // in day order, so each position inherits its earliest attainable victory.
 // Include *all* incoming edges, even when several drafts end at the same camp.
-export function studyOpenings(personality, {onHandover, onPosition, region} = {}) {
+export function studyOpenings(personality, {onHandover, onPosition, region, successor} = {}) {
   const parents = [], wins = [], handovers = [];
   const positions = onPosition && [];
   const result = solve({
-    start: initialState(personality, region),
+    start: initialState(personality, region, successor),
     onTransition({state, line, action, child, id, childId}) {
       if (positions) {
         positions[id] ??= state;
@@ -40,6 +40,33 @@ export function studyOpenings(personality, {onHandover, onPosition, region} = {}
     line, immediateDefeat, earliestWinDay: earliest[childId] ?? null
   }));
   return {...result, openings};
+}
+
+// Compare matching pre-handover armies, not just the number of viable ones.
+// A succession can rescue as many openings as it closes.
+export function changesToOpenings(fixed, scheduled) {
+  const baseline = new Map(fixed.openings.map(o => [JSON.stringify(o.line), o]));
+  const changes = {total: baseline.size, viable: 0, rescued: 0, invalidated: 0,
+    faster: 0, slower: 0, immediateDefeats: 0};
+  for (const opening of scheduled.openings) {
+    const key = JSON.stringify(opening.line);
+    const old = baseline.get(key);
+    if (!old || opening.immediateDefeat !== old.immediateDefeat) {
+      throw new Error('The opening handover itself must be identical');
+    }
+    baseline.delete(key);
+    const was = old.earliestWinDay, now = opening.earliestWinDay;
+    if (opening.immediateDefeat) changes.immediateDefeats++;
+    if (now !== null) changes.viable++;
+    if (was === null && now !== null) changes.rescued++;
+    if (was !== null && now === null) changes.invalidated++;
+    if (was !== null && now !== null) {
+      if (now < was) changes.faster++;
+      if (now > was) changes.slower++;
+    }
+  }
+  if (baseline.size) throw new Error('Missing opening handovers');
+  return changes;
 }
 
 // The fixed board gives every consul the same canonical day-one drafts.

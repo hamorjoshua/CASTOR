@@ -1,8 +1,10 @@
 # Two Consuls · Six regions, four colleagues
 
-**All 24 campaigns are winnable.** The exhaustive search found 1,324,308 distinct positions across them, including 2,365 winning positions. On each map, every colleague has at least one opening handover from which only he can still deliver a victory. No single opening on any map permits all four colleagues to achieve their individual fastest victories.
+This study covers **Classic**, with one colleague throughout the season. The [Succession study](SUCCESSION.md) adds the change of command on the same six maps.
 
-In the game, open **Campaigns** to see the six maps. Pick a region to read its briefing, choose a colleague and see your personal records there. Only **Begin campaign** replaces your current run. There are no unlocks or changes to the army between campaigns.
+**All 24 Classic campaigns are winnable.** The exhaustive search found 1,324,308 distinct positions across them, including 2,365 winning positions. On each map, every colleague has at least one opening handover from which only he can still deliver a victory. No single opening on any map permits all four colleagues to achieve their individual fastest victories.
+
+In the game, open **Campaigns → Classic** to see the six regions. Pick a region to read its briefing, choose a colleague and see your personal records there. Only **Begin campaign** replaces your current run. There are no unlocks or changes to the army between campaigns.
 
 ## Six different decisions
 

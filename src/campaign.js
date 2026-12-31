@@ -1,6 +1,6 @@
-import {approaches, initialState, spectators, original, personalities} from './engine.js';
+import {approaches, commander, initialState, isTransfer, spectators, original, validAppointment} from './engine.js';
 import {geography, heartland, regions} from './geography.js';
-import {colleague} from './consuls.js';
+import {colleague, consuls} from './consuls.js';
 
 export const coord = p => 'ABCDE'[p % 5] + (Math.floor(p / 5) + 1);
 export const stages = count => count + (count === 1 ? ' stage' : ' stages');
@@ -71,7 +71,7 @@ export function intention(s, {aims}) {
       const roads = ['no', 'one', 'two', 'three', 'four'][approaches(s, first.target)];
       return `At ${at} they’ll see me from ${roads} roads.`;
     }
-    case 'blocked': return s.personality === 'coward' ? `No safe road. Hold at ${at}.` : `The road is closed. Hold at ${at}.`;
+    case 'blocked': return commander(s) === 'coward' ? `No safe road. Hold at ${at}.` : `The road is closed. Hold at ${at}.`;
   }
 }
 
@@ -102,7 +102,10 @@ export function dispatches(draft, orders) {
 
   record[0].text += ` We left ${units(s.energy)} in camp.`;
   const next = orders.state;
-  const report = [`Command passed to Consul ${colleague(s).name}. “${intention(s, orders)}” ${orders.path.length ?
+  const handover = isTransfer(s)
+    ? `Consul ${consuls[s.personality].name} surrendered the standard to Consul ${colleague(s).name}.`
+    : `Command passed to Consul ${colleague(s).name}.`;
+  const report = [`${handover} “${intention(s, orders)}” ${orders.path.length ?
     `He marched ${stages(orders.path.length)} to ${place(s, next.p)}.` : 'The army remained in place.'}`];
   if (orders.supplies.depots) report.push(`The depots yielded ${units(orders.supplies.depots)}.`);
   report.push(`The army used ${expenditure(orders.supplies)}.`);
@@ -111,13 +114,14 @@ export function dispatches(draft, orders) {
   return [...record, {day: s.turn + 1, text: report.join(' ')}];
 }
 
-export const saveVersion = 4;
-export const newCampaign = (personality, region) => ({army: initialState(personality, region), journal: [], orders: []});
+export const saveVersion = 5;
+export const newCampaign = (personality, region, successor) =>
+  ({army: initialState(personality, region, successor), journal: [], orders: []});
 
 // Both the board and the finite inquiry need a valid day and region. Live
 // armies cannot contain the extra camp created by a sacked town.
 export function validArmy(s) {
-  if (!personalities.includes(s?.personality) || !regions.includes(s.region)) return false;
+  if (!s || !validAppointment(s.personality, s.successor) || !regions.includes(s.region)) return false;
   const {roads, towns, camps, depots} = geography(s);
   const square = p => Number.isInteger(p) && !!roads[p]?.length;
   const playing = s.status === 'playing';
@@ -144,6 +148,9 @@ export function validCampaign(campaign) {
 }
 
 export function migrate({version, state}) {
+  // Version four already has a complete order log, including any replay
+  // checkpoint and any earlier import anchor. Keep all three intact.
+  if (version === 4) return validCampaign(state) && !state.army.successor ? state : undefined;
   if (![1, 2, 3].includes(version)) return;
   const army = version === 1 ? state : state?.army;
   const journal = version >= 2 && Array.isArray(state?.journal) ? state.journal : [];
