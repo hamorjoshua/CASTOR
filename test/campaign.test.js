@@ -68,3 +68,14 @@ test('version 1 campaigns keep the exact engine state and start a fresh journal'
   assert.doesNotMatch(outcome(restored.army), /automaton|node|vessel/i);
   assert.equal(migrate({version: 0, state}), undefined);
 });
+
+test('a version 2 save preserves the campaign and dispatches under Vellor', () => {
+  const army = simulateAction(initialState(), {type: 'lock', to: 7});
+  delete army.personality;
+  const journal = [{day: 1, text: 'The army held.'}];
+  const restored = migrate({version: 2, state: {army, journal}});
+  assert.deepEqual(restored.army, {...army, personality: 'glory'});
+  assert.deepEqual(restored.journal, journal);
+  assert.deepEqual(forecast(restored.army).path, [11, 10, 5, 0]);
+  assert.equal(migrate({version: 2, state: {}}), undefined);
+});

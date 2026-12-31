@@ -15,9 +15,9 @@ function stateKey({note, ...state}) {
 }
 
 /** Exhaust the legal game graph, counting distinct positions, not paths. */
-export function solve({rules = engine, start = rules.initialState(), actions = candidates} = {}) {
-  const seen = new Set([stateKey(start)]);
-  let frontier = [{state: start, line: []}];
+export function solve({rules = engine, start = rules.initialState(), actions = candidates, onTransition} = {}) {
+  const seen = new Map([[stateKey(start), 0]]);
+  let frontier = [{state: start, line: [], id: 0}];
   let winningStates = 0, earliestWinDay = null, winningLine = null;
   const winsByDay = {};
 
@@ -25,7 +25,7 @@ export function solve({rules = engine, start = rules.initialState(), actions = c
   // day vary, so the first win we encounter need not be the earliest day.
   while (frontier.length) {
     const next = [];
-    for (const {state, line} of frontier) {
+    for (const {state, line, id} of frontier) {
       if (state.status === 'won') {
         winningStates++;
         winsByDay[state.turn] = (winsByDay[state.turn] ?? 0) + 1;
@@ -41,9 +41,13 @@ export function solve({rules = engine, start = rules.initialState(), actions = c
         if (!rules.legal(state, action)) continue;
         const child = rules.simulateAction(state, action);
         const key = stateKey(child);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        next.push({state: child, line: [...line, action]});
+        const prior = seen.get(key);
+        const childId = prior ?? seen.size;
+        // Keep converging edges visible to analyses without re-expanding them.
+        onTransition?.({state, line, action, child, id, childId});
+        if (prior !== undefined) continue;
+        seen.set(key, childId);
+        next.push({state: child, line: [...line, action], id: childId});
       }
     }
     frontier = next;

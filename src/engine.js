@@ -1,7 +1,10 @@
 export const goals = [1,9,15,23], chargers = [3,5,19,21], corners = [0,4,20,24], walls = [6,8,16,18];
-export function initialState() {
+export const original = 'glory';
+
+export function initialState(personality = original) {
+  if (!personalities.includes(personality)) throw new RangeError('Unknown co-consul');
   // Start of turn one includes its +2 recharge.
-  return {turn:1, p:12, energy:4, score:0, hp:6, goals:[...goals], scars:[...corners], cd:[0,0,0,0], lock:null, status:'playing', note:''};
+  return {turn:1, p:12, energy:4, score:0, hp:6, goals:[...goals], scars:[...corners], cd:[0,0,0,0], lock:null, status:'playing', note:'', personality};
 }
 export function neighbors(p) {
   return [p-5,p-1,p+1,p+5].filter(q => q>=0 && q<25 && Math.abs(p%5-q%5)+Math.abs(Math.floor(p/5)-Math.floor(q/5))===1 && !walls.includes(q));
@@ -31,38 +34,95 @@ function enter(s,auto) {
     if (i !== -1 && !s.cd[i]) { s.energy = Math.min(6,s.energy+(auto?2:3)); s.cd[i] = 2; }
   }
 }
-// Neighbor order chooses the first shortest route to each cell.
-function routeToScar(s) {
+// Breadth first, in compass order. A consul can also refuse certain roads.
+function roads(s, avoid = []) {
   const routes = new Map([[s.p,[]]]), queue = [s.p];
   for (let i=0; i<queue.length; i++) {
     const p = queue[i];
     for (const q of neighbors(p)) {
-      if (q === s.lock || routes.has(q)) continue;
+      if (q === s.lock || routes.has(q) || avoid.includes(q)) continue;
       routes.set(q,[...routes.get(p),q]); queue.push(q);
     }
   }
-  const targets = s.scars.filter(p => routes.has(p)).sort((a,b) => routes.get(a).length-routes.get(b).length || a-b);
-  return routes.get(targets[0]);
+  return (targets, motive) => {
+    const [target] = targets.filter(p => routes.has(p))
+      .sort((a,b) => routes.get(a).length - routes.get(b).length || a - b);
+    if (target != null) return {target, motive, route: routes.get(target)};
+  };
 }
-export function forecast(state) {
-  const s = structuredClone(state), path = [];
-  if (s.status !== 'playing') return {state:s,path};
-  s.turn++; s.energy = Math.min(6,s.energy+1);
-  while (s.energy && s.status === 'playing') {
-    const route = routeToScar(s);
-    if (!route?.length) {
-      if (route) enter(s,true); // Already standing on the target scar.
-      s.energy = 0; break;
-    }
-    s.p = route[0]; path.push(s.p); s.energy--; enter(s,true);
+
+// A policy chooses destinations, never the cost or result of a march.
+// A follow-up is chosen only if the army actually reaches the first target.
+function glory(s) {
+  return roads(s)(s.scars, 'battle');
+}
+
+function greedy(s) {
+  const nearest = roads(s);
+  // Two or fewer in camp, plus the day's forage. Take one depot first.
+  if (s.energy <= 3) {
+    const ready = chargers.filter((p, i) => !s.cd[i] && p !== s.p);
+    const depot = nearest(ready, 'provisions');
+    if (depot) return {...depot, then: plunder};
   }
+  return nearest(s.goals, 'plunder');
+}
+
+function plunder(s) {
+  return roads(s)(s.goals, 'plunder');
+}
+
+function coward(s) {
+  const safe = roads(s, [...s.scars, ...s.goals]);
+  const allies = goals.filter(p => !s.goals.includes(p) && !s.scars.includes(p));
+  const shelter = safe(allies, 'shelter');
+  const retreat = safe([12], 'retreat');
+  // Once wounded, he would rather put the mountains between him and the camps.
+  return s.hp < 6 ? retreat ?? shelter : shelter ?? retreat;
+}
+
+const policies = {glory, greedy, coward};
+export const personalities = Object.keys(policies);
+
+export function forecast(state) {
+  const s = structuredClone(state);
+  const path = [], aims = [];
+  const supplies = {forage: 0, depots: 0, march: 0, assault: 0, hold: 0};
+  const orders = {state: s, path, aims, supplies};
+  if (s.status !== 'playing') return orders;
+  s.turn++;
+  supplies.forage = s.energy < 6 ? 1 : 0;
+  s.energy += supplies.forage;
+
+  let choose = policies[s.personality ?? original];
+  while (choose && s.energy) {
+    const plan = choose(s) ?? {target: s.p, motive: 'blocked', route: []};
+    aims.push({target: plan.target, motive: plan.motive});
+    if (!plan.route.length && plan.motive === 'battle') enter(s, true);
+    for (const p of plan.route) {
+      s.p = p;
+      path.push(p);
+      const before = --s.energy;
+      enter(s, true);
+      supplies.depots += Math.max(0, s.energy - before);
+      // A sacked town immediately becomes a camp. As in the original
+      // campaign, any stores left fuel an assault there, not another step.
+      if (s.energy && s.scars.includes(p)) enter(s, true);
+      if (!s.energy) break;
+    }
+    choose = plan.then;
+  }
+  supplies.march = path.length;
+  supplies.hold = s.energy;
+  supplies.assault = state.energy + supplies.forage + supplies.depots - supplies.march - supplies.hold;
+  s.energy = 0; // The army consumes any balance where it halts.
   s.cd = s.cd.map(x => Math.max(0,x-1));
   if (s.status === 'playing') {
     if (s.score+s.goals.length*3<12) { s.status = 'lost'; s.note = 'The automaton corrupted a score node.'; }
     else if (s.turn === 12) { s.status = 'lost'; s.note = 'Turn 12 ended before all four nodes were collected.'; }
     else { s.turn++; s.energy = Math.min(6,s.energy+2); s.lock = null; s.note = 'Control returned to you.'; }
   }
-  return {state:s,path};
+  return orders;
 }
 export function simulateAction(s,a) {
   if (!legal(s,a)) return s;

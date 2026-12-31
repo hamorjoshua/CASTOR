@@ -1,4 +1,4 @@
-import {chargers, goals, walls, initialState} from './engine.js';
+import {chargers, goals, walls, initialState, original} from './engine.js';
 
 const towns = new Map([[1, 'Velora'], [9, 'Nerium'], [15, 'Albara'], [23, 'Sentina']]);
 export const coord = p => 'ABCDE'[p % 5] + (Math.floor(p / 5) + 1);
@@ -67,10 +67,13 @@ export function dispatches(draft, orders) {
   return [...record, {day: s.turn + 1, text: report.join(' ')}];
 }
 
-export const saveVersion = 2;
-export const newCampaign = () => ({army: initialState(), journal: []});
+export const saveVersion = 3;
+export const newCampaign = personality => ({army: initialState(personality), journal: []});
 
 export function migrate({version, state}) {
-  if (version !== 1 || !state?.goals || !state.scars || !state.cd) return;
-  return {army: state, journal: []};
+  if (version !== 1 && version !== 2) return;
+  const army = version === 1 ? state : state?.army;
+  if (![army?.goals, army?.scars, army?.cd].every(Array.isArray)) return;
+  const journal = version === 2 && Array.isArray(state.journal) ? state.journal : [];
+  return {army: {...army, personality: original}, journal};
 }
