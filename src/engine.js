@@ -1,21 +1,29 @@
-export const goals = [1,9,15,23], chargers = [3,5,19,21], corners = [0,4,20,24], walls = [6,8,16,18];
+import {geography, heartland, regions} from './geography.js';
+
+// Retain the original board exports for callers studying the Heartland.
+export const {towns: goals, depots: chargers, camps: corners, mountains: walls} = geography();
 export const original = 'glory';
 
-export function initialState(personality = original) {
+export function initialState(personality = original, region = heartland) {
   if (!personalities.includes(personality)) throw new RangeError('Unknown co-consul');
+  if (!regions.includes(region)) throw new RangeError('Unknown region');
+  const {towns, camps} = geography({region});
   // Start of turn one includes its +2 recharge.
-  return {turn:1, p:12, energy:4, score:0, hp:6, goals:[...goals], scars:[...corners], cd:[0,0,0,0], lock:null, status:'playing', note:'', personality};
+  return {turn:1, p:12, energy:4, score:0, hp:6, goals:[...towns], scars:[...camps], cd:[0,0,0,0], lock:null, status:'playing', note:'', personality, region};
 }
-export function neighbors(p) {
-  return [p-5,p-1,p+1,p+5].filter(q => q>=0 && q<25 && Math.abs(p%5-q%5)+Math.abs(Math.floor(p/5)-Math.floor(q/5))===1 && !walls.includes(q));
+export function neighbors(p, s) {
+  return geography(s).roads[p];
+}
+function copy(s) {
+  return {...s, goals: [...s.goals], scars: [...s.scars], cd: [...s.cd]};
 }
 export function legal(s,a) {
   if (s.status !== 'playing') return false;
   if (a.type === 'end') return true;
-  if (!neighbors(s.p).includes(a.to) || a.to === s.lock) return false;
+  if (!neighbors(s.p, s).includes(a.to) || a.to === s.lock) return false;
   if (a.type === 'step') return s.energy >= 1;
   return a.type === 'lock' && s.energy >= 2 && s.lock === null &&
-    ![...s.goals,...s.scars,...chargers].includes(a.to);
+    !s.goals.includes(a.to) && !s.scars.includes(a.to) && !geography(s).depots.includes(a.to);
 }
 function enter(s,auto) {
   if (s.goals.includes(s.p)) {
@@ -30,25 +38,40 @@ function enter(s,auto) {
     if (auto) s.energy = 0;
     if (!s.hp) { s.status = 'lost'; s.note = 'Vessel integrity reached zero.'; }
   } else {
-    const i = chargers.indexOf(s.p);
+    const i = geography(s).depots.indexOf(s.p);
     if (i !== -1 && !s.cd[i]) { s.energy = Math.min(6,s.energy+(auto?2:3)); s.cd[i] = 2; }
   }
 }
-// Breadth first in neighbors' north, west, east, south order. A consul can
-// refuse certain roads, or rank a destination above a nearer one.
-function roads(s, avoid = []) {
-  const routes = new Map([[s.p,[]]]), queue = [s.p];
+// The same roads recur across many supply balances and days. Only the map,
+// origin and closed squares affect this breadth-first search. Keep the cached
+// paths private and copy the actual visits into each new forecast.
+const roadTables = new WeakMap();
+function routesFrom(s, avoid) {
+  const board = geography(s);
+  if (!roadTables.has(board)) roadTables.set(board, new Map());
+  const tables = roadTables.get(board);
+  const key = [s.p, s.lock, ...avoid].join(',');
+  if (tables.has(key)) return tables.get(key);
+  const routes = [], queue = [s.p];
+  routes[s.p] = [];
   for (let i=0; i<queue.length; i++) {
     const p = queue[i];
-    for (const q of neighbors(p)) {
-      if (q === s.lock || routes.has(q) || avoid.includes(q)) continue;
-      routes.set(q,[...routes.get(p),q]); queue.push(q);
+    for (const q of board.roads[p]) {
+      if (q === s.lock || routes[q] || avoid.includes(q)) continue;
+      routes[q] = [...routes[p], q];
+      queue.push(q);
     }
   }
+  tables.set(key, routes);
+  return routes;
+}
+
+function roads(s, avoid = []) {
+  const routes = routesFrom(s, avoid);
   return (targets, motive, priority = () => 0) => {
-    const [target] = targets.filter(p => routes.has(p))
-      .sort((a,b) => priority(b) - priority(a) || routes.get(a).length - routes.get(b).length || a - b);
-    if (target != null) return {target, motive, route: routes.get(target)};
+    const [target] = targets.filter(p => routes[p])
+      .sort((a,b) => priority(b) - priority(a) || routes[a].length - routes[b].length || a - b);
+    if (target != null) return {target, motive, route: routes[target]};
   };
 }
 
@@ -64,7 +87,7 @@ function greedy(s, inCamp) {
   const nearest = roads(s, s.scars);
   const forageOnly = inCamp === 0;
   if (inCamp <= 2) {
-    const ready = chargers.filter((p, i) => !s.cd[i] && p !== s.p);
+    const ready = geography(s).depots.filter((p, i) => !s.cd[i] && p !== s.p);
     const depot = nearest(ready, 'provisions');
     if (depot && (!forageOnly || depot.route.length === 1)) {
       return {...depot, followUp: next => roads(next, next.scars)(next.goals, 'plunder')};
@@ -77,22 +100,21 @@ function greedy(s, inCamp) {
 
 function coward(s) {
   const safe = roads(s, [...s.scars, ...s.goals]);
-  const allies = goals.filter(p => !s.goals.includes(p) && !s.scars.includes(p));
+  const allies = geography(s).towns.filter(p => !s.goals.includes(p) && !s.scars.includes(p));
   const shelter = safe(allies, 'shelter');
   const retreat = safe([12], 'retreat');
-  // Once wounded, he would rather put the mountains between him and the camps.
+  // Once wounded, he prefers the safety of the original camp.
   return s.hp < 6 ? retreat ?? shelter : shelter ?? retreat;
 }
 
-// The five junctions on the fixed board have three or four approaches.
-// Closing an approach changes their prestige without moving the junction.
-const junctions = [2, 10, 12, 14, 22];
-export const approaches = (s, p) => neighbors(p).filter(q => q !== s.lock).length;
+// Closing an approach changes a junction's prestige without moving it.
+export const approaches = (s, p) => neighbors(p, s).filter(q => q !== s.lock).length;
+export const spectators = (s, p) => neighbors(p, s).find(q => geography(s).towns.includes(q) && !s.goals.includes(q));
 
 function vain(s) {
   const choose = roads(s);
-  const venues = junctions.filter(p => p !== s.p);
-  const audience = venues.filter(p => neighbors(p).some(q => goals.includes(q) && !s.goals.includes(q)));
+  const venues = geography(s).junctions.filter(p => p !== s.p);
+  const audience = venues.filter(p => spectators(s, p) != null);
   const visibility = p => approaches(s, p);
   return choose(audience, 'ovation', visibility) ?? choose(venues, 'display', visibility);
 }
@@ -101,7 +123,7 @@ const policies = {glory, greedy, coward, vain};
 export const personalities = Object.keys(policies);
 
 export function forecast(state) {
-  const s = structuredClone(state);
+  const s = copy(state);
   const path = [], aims = [];
   const supplies = {forage: 0, depots: 0, march: 0, assault: 0, hold: 0};
   const orders = {state: s, path, aims, supplies};
@@ -144,7 +166,7 @@ export function forecast(state) {
 export function simulateAction(s,a) {
   if (!legal(s,a)) return s;
   if (a.type === 'end') return forecast(s).state;
-  const next = structuredClone(s);
+  const next = copy(s);
   if (a.type === 'step') { next.energy--; next.p = a.to; enter(next,false); }
   else { next.energy -= 2; next.lock = a.to; }
   return next;

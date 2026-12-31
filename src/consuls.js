@@ -16,13 +16,13 @@ export const consuls = {
   coward: {
     name: 'Cavor', fullName: 'Aulus Cavor', title: 'The Coward',
     description: 'Seeks allied walls. After losses, he retreats to C3.',
-    rule: 'Cavor never enters an enemy camp or an unsecured town. At full strength he seeks the nearest allied town. Below 6 strength he prefers the mountain passes at C3. If his first refuge is cut off, he tries the other. Once safe, he stays put.',
+    rule: 'Cavor never enters an enemy camp or an unsecured town. At full strength he seeks the nearest allied town. Below 6 strength he prefers home ground at C3. If his first refuge is cut off, he tries the other. Once safe, he stays put.',
     firstWin: 9
   },
   vain: {
     name: 'Orlen', fullName: 'Gaius Orlen', title: 'The Vain',
     description: 'Parades at busy crossroads, favoring those near allies.',
-    rule: 'Orlen wants a fresh audience at C1, A3, C3, E3 or C5. He rules out his starting square and prefers junctions beside an allied town. Among his choices he favors the most open roads, then the shortest march. A garrison can cost a junction an approach.',
+    rule: 'Orlen parades on open ground with at least three connecting roads. He rules out his starting square and prefers junctions beside an allied town. Among his choices he favors the most open roads, then the shortest march. A garrison can cost a junction an approach.',
     firstWin: 7
   }
 };

@@ -100,6 +100,13 @@ body.castor {
   height: 1.65em;
   background: url('./art/seal.svg') center / contain no-repeat;
 }
+.castor h1 small {
+  display: block;
+  color: var(--accent);
+  margin-top: .3em;
+  font-size: clamp(10px, .52em, 15px);
+  letter-spacing: .09em;
+}
 .castor nav { display: flex; }
 .castor nav button, .castor .dismiss {
   background: transparent;
@@ -233,6 +240,7 @@ body.castor {
   grid-template-rows: repeat(5, 1fr);
   background:
     url('./art/plains.svg') center / cover,
+    linear-gradient(var(--wash, transparent), var(--wash, transparent)),
     radial-gradient(ellipse, #fff6d11c 40%, #97632542),
     #f3e3bb url('./art/atlas.webp') center / 185% 155%;
   box-shadow: 0 0 0 1px #ddbb7b, 0 0 0 3px #241406;
@@ -462,7 +470,7 @@ body.castor {
 }
 .castor .seal button.primary { flex: 2.45; }
 .castor .seal .arrow { width: 1.4em; }
-.castor .campaign > .primary { width: 100%; min-height: 50px; }
+.castor .honours .primary { width: 100%; min-height: 50px; }
 
 .castor dialog {
   background: #f7e9cc url('./art/atlas.webp') center / cover;
@@ -483,7 +491,7 @@ body.castor {
 }
 .castor dialog p { font-size: 16px; }
 .castor dialog .dismiss { position: absolute; top: 7px; right: 7px; }
-.castor dialog .art:not(.portrait) { float: left; margin: 0 10px 0 0; width: 45px; }
+.castor dialog p > .art:not(.portrait) { float: left; margin: 0 10px 0 0; width: 45px; }
 .castor dialog .bio { display: flex; gap: 16px; align-items: center; }
 .castor .dialog-actions { gap: 8px; }
 .castor .dialog-actions button { font-size: 15px; padding: 0 6px; }
@@ -539,7 +547,7 @@ body.castor {
   .castor #app { container: handset / size; }
   .castor h1 { font-size: clamp(15px, 4.25vw, 25px); }
   .castor header { gap: 3px; }
-  .castor .roster .consuls { display: none; }
+  .castor .roster .map { display: none; }
   .castor .roster span { position: static; clip-path: none; width: auto; height: auto; font-size: 14px; }
   .castor .roster .down { width: 12px; }
   .castor #app > .campaign {
@@ -560,7 +568,7 @@ body.castor {
     place-items: center;
     container-type: size;
   }
-  .castor .frame { width: min(100cqw, 100cqh); }
+  .castor .map-stage .frame { width: min(100cqw, 100cqh); }
   .castor .map-key { width: 100%; }
 }
 @media (max-width: 379px) {
@@ -574,7 +582,6 @@ body.castor {
   .castor .candidate .description { font-size: 14px; }
   .castor .candidate .epithet { font-size: 13px; margin: 1px 0 2px; }
   .castor .candidate input { width: 16px; height: 16px; }
-  .castor dialog .mandate { margin: 6px 0 12px; font-size: 15px; line-height: 1.2; }
   .castor .candidates ~ .dialog-actions { margin-top: 12px; }
 }
 @media (max-width: 359px) {
@@ -622,7 +629,6 @@ body.castor {
   .castor .map-key, .castor .objective { display: none; }
 }
 @media (max-height: 680px) and (max-width: 819px) {
-  .castor dialog .mandate { display: none; }
   .castor .candidates { gap: 6px; margin-top: 8px; }
   .castor .candidate { padding: 7px; }
   .castor .candidate strong { font-size: 15px; }

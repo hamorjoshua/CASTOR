@@ -2,7 +2,7 @@ import * as engine from '../src/engine.js';
 
 function* candidates(state, rules) {
   yield {type: 'end'};
-  for (const to of rules.neighbors(state.p)) {
+  for (const to of rules.neighbors(state.p, state)) {
     yield {type: 'step', to};
     yield {type: 'lock', to};
   }

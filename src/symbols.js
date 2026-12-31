@@ -1,5 +1,8 @@
 // Small, single-colour marks for the printed orders and controls.
 const marks = {
+  map: '<path d="m2 5 6-3 8 3 6-3v17l-6 3-8-3-6 3V5Zm6-3v17m8-14v17"/>',
+  scales: '<path d="M12 3v17M5 21h14M3 6l9-2 9 2M2 14l3-8 3 8H2a3.3 3.3 0 0 0 6 0m8 0 3-8 3 8h-6a3.3 3.3 0 0 0 6 0"/>',
+  wreath: '<path d="M14 22C6 19 2 14 4 6m6 16c8-3 12-8 10-16" stroke-width="1.4"/><g fill="currentColor" stroke="none"><path d="M4 8q-2-5 4-7Q7 6 4 8ZM5 12Q4 8 9 6q0 4-4 6Zm2 5q-2-5 2-6 1 4-2 6Zm-2-4Q0 12 1 7q4 3 4 6Zm3 6q-6-1-6-5 5 1 6 5ZM20 8q2-5-4-7 1 5 4 7Zm-1 4q1-4-4-6 0 4 4 6Zm-2 5q2-5-2-6-1 4 2 6Zm2-4q5-1 4-6-4 3-4 6Zm-3 6q6-1 6-5-5 1-6 5Z"/></g>',
   flag: '<path d="M5 22V3m0 1c5-5 9 4 16-1l-1 11c-7 4-10-5-15 0Z" fill="currentColor"/>',
   consuls: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2c0-4 3-6 7-6s7 2 7 6v2H2ZM15.5 3.5a4 4 0 0 1 0 7.1M17 13q5 1 5 6v2h-3"/>',
   down: '<path d="m5 9 7 7 7-7"/>',

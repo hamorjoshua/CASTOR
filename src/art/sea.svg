@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+  <defs>
+    <radialGradient id="water" r=".6">
+      <stop stop-color="#589597"/>
+      <stop offset="1" stop-color="#a6c4ae"/>
+    </radialGradient>
+    <g id="wave">
+      <path d="M0 3q6 1 10-3 5 6 12 2 4 3 10 1m-25 4 4-2q5 4 10 2" stroke="#245d68"/>
+      <path d="M11 2q4 4 10 1m-5 6h6" stroke="#e6ecca"/>
+    </g>
+  </defs>
+  <path fill="url(#water)" opacity=".82" d="M0 0h100v100H0z"/>
+  <g stroke-width="1.2">
+    <use href="#wave" x="12" y="18"/>
+    <use href="#wave" x="55" y="35"/>
+    <use href="#wave" x="23" y="56"/>
+    <use href="#wave" x="49" y="80"/>
+    <path stroke="#336b6b" d="M64 15q6 2 13-1M22 40h11m-17 3h4m49 20h8m4-2 3-1M12 77l9-1 5 1m-5 5h12"/>
+    <path stroke="#fff8cb" d="M62 18l13-1M40 38h9m24 27h7M19 79h6m32-23h4M35 83l8 1"/>
+  </g>
+</svg>
