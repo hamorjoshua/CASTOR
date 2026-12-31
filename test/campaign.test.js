@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState, simulateAction, forecast} from '../src/engine.js';
-import {coord, terrain, stores, warning, outcome, dispatches, migrate} from '../src/campaign.js';
+import {initialState, simulateAction, forecast, personalities} from '../src/engine.js';
+import {coord, terrain, stores, warning, outcome, dispatches, migrate, newCampaign, validCampaign, intention} from '../src/campaign.js';
+import {consuls} from '../src/consuls.js';
+import {forecastPanel} from '../src/orders.js';
 import {map} from '../src/map.js';
 
 test('orders name the exact destination, including a sack that ends the march', () => {
@@ -67,4 +69,79 @@ test('version 1 campaigns keep the exact engine state and start a fresh journal'
   assert.deepEqual(restored, {army: state, journal: []});
   assert.doesNotMatch(outcome(restored.army), /automaton|node|vessel/i);
   assert.equal(migrate({version: 0, state}), undefined);
+});
+
+test('a version 2 save preserves the campaign and dispatches under Vellor', () => {
+  const army = simulateAction(initialState(), {type: 'lock', to: 7});
+  delete army.personality;
+  const journal = [{day: 1, text: 'The army held.'}];
+  const restored = migrate({version: 2, state: {army, journal}});
+  assert.deepEqual(restored.army, {...army, personality: 'glory'});
+  assert.deepEqual(restored.journal, journal);
+  assert.deepEqual(forecast(restored.army).path, [11, 10, 5, 0]);
+  assert.equal(migrate({version: 2, state: {}}), undefined);
+});
+
+test('truncated or unknown campaigns cannot supply a broken profile to the map', () => {
+  const campaign = newCampaign('greedy');
+  assert.ok(validCampaign(campaign));
+  assert.equal(validCampaign({...campaign, journal: [null]}), false);
+  assert.equal(validCampaign({...campaign, army: {personality: 'greedy'}}), false);
+  assert.equal(validCampaign({...campaign, army: {...campaign.army, personality: 'unknown'}}), false);
+  assert.equal(migrate({version: 1, state: {goals: [], scars: [], cd: []}}), undefined);
+  assert.equal(migrate({version: 2, state: null}), undefined);
+});
+
+test('the selected portrait, voice and consequences agree across the forecast and the record', () => {
+  assert.deepEqual(Object.keys(consuls), personalities);
+  for (const id of personalities) {
+    const {army: s, journal} = newCampaign(id);
+    const orders = forecast(s), c = consuls[id];
+    const panel = forecastPanel(s, orders);
+    const log = dispatches([s], orders);
+    assert.deepEqual(journal, []);
+    assert.ok(panel.includes('art portrait ' + id));
+    assert.ok(panel.includes(c.title));
+    assert.ok(panel.includes(c.name + '’s orders'));
+    assert.ok(panel.includes(intention(s, orders)));
+    assert.ok(panel.includes(warning(s, orders.state)));
+    assert.ok(log[1].text.includes('Consul ' + c.name));
+    assert.ok(log[1].text.includes(intention(s, orders)));
+    assert.doesNotMatch(panel + log[1].text, /undefined|NaN|automaton|score node/i);
+  }
+});
+
+test('a distant objective has its own marker and the arrow names the actual halt', () => {
+  const s = initialState();
+  const {path, aims} = forecast(s);
+  const board = map(s, 'step', path, aims);
+  assert.match(board, /A1, enemy camp, costs 2 strength, Vellor’s objective, out of reach today/);
+  assert.match(board, /Velora \(B1\), town, Vellor’s destination/);
+  assert.match(board, /class="aim"/);
+});
+
+test('the grain detour names both objectives, the return visit and the full supply cost', () => {
+  const s = [7, 2].reduce((s, to) => simulateAction(s, {type: 'step', to}), initialState('greedy'));
+  const orders = forecast(s);
+  const panel = forecastPanel(s, orders);
+  assert.match(panel, /Grain at D1 first. Then plunder B1/);
+  assert.match(panel, /C1 → D1 → C1 → <b>B1<\/b>/);
+  assert.match(panel, /From C1 to D1 to C1 to B1/);
+  assert.match(panel, /2 in camp \+ 1 forage \+ 2 depot/);
+  assert.match(panel, /3 supplies on the march and 2 supplies in the assault/);
+  assert.match(panel, /Velora sacked · −2 strength · defeat/);
+  assert.doesNotMatch(map(s, 'step', orders.path, orders.aims), /class="aim"/);
+});
+
+test('holding the pass spends supplies without suggesting a battle or drawing a march', () => {
+  const s = initialState('coward');
+  const orders = forecast(s);
+  const panel = forecastPanel(s, orders);
+  assert.match(panel, /Hold at <b>C3<\/b>/);
+  assert.match(panel, /5 supplies in camp/);
+  assert.match(panel, /No losses · 2 supplies on day 3/);
+  assert.doesNotMatch(map(s, 'step', orders.path, orders.aims), /class="route"|class="aim"/);
+  const result = forecastPanel({...s, status: 'won'});
+  assert.match(result, /Victory .*with Cavor/);
+  assert.doesNotMatch(result, /class="projection"/);
 });

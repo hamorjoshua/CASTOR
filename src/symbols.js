@@ -1,5 +1,8 @@
 // Small, single-colour marks for the printed orders and controls.
 const marks = {
+  flag: '<path d="M5 22V3m0 1c5-5 9 4 16-1l-1 11c-7 4-10-5-15 0Z" fill="currentColor"/>',
+  consuls: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-2c0-4 3-6 7-6s7 2 7 6v2H2ZM15.5 3.5a4 4 0 0 1 0 7.1M17 13q5 1 5 6v2h-3"/>',
+  down: '<path d="m5 9 7 7 7-7"/>',
   book: '<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>',
   scroll: '<path d="M19 3H7a3 3 0 0 0-3 3v11m12 1V6a3 3 0 0 1 6 0v2h-6M8 8h4m-4 4h4M1.5 17H13a3 3 0 0 0 6 0v-1h-3m0 4H5a3.5 3.5 0 0 1-3.5-3Z"/>',
   sun: '<circle cx="12" cy="12" r="5.5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.5 2.5m11 11L20 20M4 20l2.5-2.5m11-11L20 4"/>',

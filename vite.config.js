@@ -30,7 +30,10 @@ export default defineConfig({
       for (const file of publicFiles) {
         hash.update(readFileSync(new URL(`./public/${file}`, import.meta.url)));
       }
-      for (const [path, entry] of Object.entries(bundle)) {
+      // Images and fonts can finish in any order. Keep identical builds
+      // from announcing an offline update just because a portrait loaded first.
+      for (const path of Object.keys(bundle).sort()) {
+        const entry = bundle[path];
         files.push(path);
         hash.update(entry.type === 'asset' ? entry.source : entry.code);
       }
