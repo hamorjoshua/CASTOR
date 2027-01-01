@@ -1,3 +1,4 @@
+import {start} from './frame/start.ts';
 import {simulateAction, legal, forecast, neighbors, isTransfer} from './engine.js';
 import {render, button, stat, onCommand, close, save, load} from './shell.js';
 import {newCampaign, migrate, validCampaign, saveVersion, coord} from './campaign.js';
@@ -15,6 +16,8 @@ import './campaign.css';
 import './atlas.css';
 import './succession.css';
 
+start();
+
 const saveKey = 'castor.run';
 const recordsKey = 'castor.victories';
 let campaign = load(saveKey, newCampaign, saveVersion, migrate);
@@ -25,14 +28,14 @@ let draft = restoreDraft(campaign);
 let mode = 'step';
 let handover;
 
-const header = s => `<header>
+const masthead = s => `<div class="masthead">
   <h1><span>Two Consuls<small>${geography(s).name}</small></span></h1>
   <nav aria-label="Campaign">
     ${button('new', icon('map') + '<span>Campaigns</span>' + icon('down'), {cls: 'roster'})}
     ${button('journal', icon('scroll') + '<span>Dispatches</span>')}
     ${button('help', icon('book') + '<span>Field guide</span>')}
   </nav>
-</header>`;
+</div>`;
 
 function resources(s) {
   const resource = (name, label, value, total) => stat(icon(name) + label,
@@ -89,7 +92,7 @@ function draw() {
   const s = draft.at(-1);
   const orders = forecast(s);
   const command = s.status === 'playing' ? 'Your command' : 'Campaign ended';
-  render(`${header(s)}
+  render(masthead(s), `
     <div class="campaign">
       <section class="overview">
         <div class="day"><h2>${icon('sun')}Day ${s.turn} <small>of 12</small></h2><span>${command}</span></div>

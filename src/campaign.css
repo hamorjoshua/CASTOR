@@ -28,24 +28,16 @@ body.castor {
   --olive: #394931;
   --display: Cinzel, Georgia, serif;
   --margin: clamp(10px, 3.4vw, 26px);
-  --top: max(0px, env(safe-area-inset-top));
-  --bottom: max(0px, env(safe-area-inset-bottom));
-  --height: calc(100dvh - var(--top) - var(--bottom));
-  background: #f2e2c3 url('./art/atlas.webp') center / 100% 100% no-repeat;
+  --height: calc(100dvh - var(--top) - var(--b));
   font: 17px/1.35 'Source Serif', Georgia, serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.castor #app {
-  width: 100%;
-  height: 100dvh;
-  padding: var(--top) var(--margin) var(--bottom);
-  border: 0;
-  background: transparent;
-  overflow-y: auto;
-  gap: 0;
-}
-.castor #app > * { flex: none; width: min(100%, 500px); margin-inline: auto; }
+/* One sheet of parchment runs behind the header and the campaign. */
+.castor #app { background: #f2e2c3 url('./art/atlas.webp') center / 100% 100% no-repeat; }
+.castor #app > :is(header, main) { background: none; }
+.castor main { position: relative; display: flex; flex-direction: column; }
+.castor #app :is(.masthead, .campaign) { flex: none; width: min(100% - 2 * var(--margin), 500px); margin-inline: auto; }
 .castor .icon { width: 1.22em; height: 1.22em; flex: none; }
 .castor .sr-only, .castor nav span {
   position: absolute;
@@ -80,7 +72,7 @@ body.castor {
 .castor button:disabled { opacity: .56; }
 .castor button:active:enabled { filter: brightness(.9); }
 
-.castor header {
+.castor .masthead {
   position: relative;
   min-height: 54px;
   border-bottom: 3px double var(--line);
@@ -496,8 +488,8 @@ body.castor {
 .castor .dialog-actions button { font-size: 15px; padding: 0 6px; }
 .castor dialog:has(.candidates) {
   width: min(95vw, 552px);
-  max-width: calc(100vw - 14px);
-  max-height: 95dvh;
+  max-width: calc(100% - var(--l) - var(--r) - 14px);
+  max-height: min(95dvh, 100% - var(--top) - var(--b) - 14px);
 }
 .castor .candidates {
   display: grid;
@@ -531,7 +523,8 @@ body.castor {
 .castor .candidate .description { display: block; font-size: 15px; }
 .castor dialog .replace { margin-bottom: 0; font-size: 14px; color: var(--accent); }
 .castor .classic-options ~ .dialog-actions .primary { flex: 1.8; }
-.castor #game-update { top: var(--top); bottom: auto; right: var(--margin); }
+.castor #game-update { color: var(--ink); }
+.castor #game-update button { box-shadow: none; }
 @media (hover: hover) {
   .castor button:enabled:hover { filter: brightness(1.08); }
   .castor nav button:hover { color: var(--accent); }
@@ -541,15 +534,15 @@ body.castor {
 
 /* Keep the map playable even on a short phone. Smaller windows can scroll. */
 @media (max-width: 819px) {
-  body.castor { background-size: auto 100%; }
-  /* Measure the space left after the device's safe area has been removed. */
-  .castor #app { container: handset / size; }
+  .castor #app { background-size: auto 100%; }
+  /* Measure the space left below the header and above the home indicator. */
+  .castor main { container: handset / size; }
   .castor h1 { font-size: clamp(15px, 4.25vw, 25px); }
-  .castor header { gap: 3px; }
+  .castor .masthead { gap: 3px; min-height: 47px; }
   .castor .roster .map { display: none; }
   .castor .roster span { position: static; clip-path: none; width: auto; height: auto; font-size: 14px; }
   .castor .roster .down { width: 12px; }
-  .castor #app > .campaign {
+  .castor #app .campaign {
     flex: 1 0 auto;
     max-height: 1040px;
     grid-template-rows: auto minmax(min-content, 1fr) auto auto;
@@ -593,9 +586,8 @@ body.castor {
   .castor .portrait { width: 53px; }
   .castor .objective, .castor .hint { font-size: 13px; }
 }
-@container handset (max-height: 805px) {
-  .castor #app > .campaign { --gap: 6px; }
-  .castor header { min-height: 47px; }
+@container handset (max-height: 758px) {
+  .castor #app .campaign { --gap: 6px; }
   .castor .objective { margin: 2px 0 4px; font-size: 13px; }
   .castor .day h2 { font-size: 19px; }
   .castor .result h3 { font-size: 16px; }
@@ -611,11 +603,11 @@ body.castor {
   .castor .hint { padding: 3px 0; }
   .castor .commands button { min-height: 44px; }
 }
-@container handset (max-height: 730px) {
-  .castor #app > .campaign { --gap: 4px; }
+@container handset (max-height: 683px) {
+  .castor #app .campaign { --gap: 4px; }
   .castor .forecast { padding-block: 5px; }
 }
-@container handset (max-height: 715px) {
+@container handset (max-height: 668px) {
   .castor .hint { display: none; }
   .castor .day { margin-bottom: 3px; }
   .castor .resources div { display: flex; justify-content: center; gap: 4px; }
@@ -624,7 +616,7 @@ body.castor {
   .castor .resources dd { font-size: 16px; }
   .castor .commands { display: grid; gap: 5px; }
 }
-@container handset (max-height: 680px) {
+@container handset (max-height: 633px) {
   .castor .map-key, .castor .objective { display: none; }
 }
 @media (max-height: 680px) and (max-width: 819px) {
@@ -634,8 +626,8 @@ body.castor {
   .castor .candidate .description { font-size: 13px; }
   .castor .candidate .epithet { font-size: 12px; }
 }
-@container handset (max-height: 620px) {
-  .castor #app > .campaign { --gap: 3px; }
+@container handset (max-height: 573px) {
+  .castor #app .campaign { --gap: 3px; }
   .castor .overview { display: flex; align-items: center; gap: 3px; }
   .castor .day { flex-direction: column; margin: 0; }
   .castor .day h2 { font-size: 14px; }
@@ -656,8 +648,8 @@ body.castor {
     --panel: clamp(330px, 35vw, 426px);
     --gutter: clamp(24px, 4.2vw, 66px);
   }
-  .castor #app > * { width: min(100%, var(--chart) + var(--panel) + var(--gutter)); }
-  .castor header { min-height: clamp(70px, 11dvh, 104px); }
+  .castor #app :is(.masthead, .campaign) { width: min(100% - 2 * var(--margin), var(--chart) + var(--panel) + var(--gutter)); }
+  .castor .masthead { min-height: clamp(70px, 11dvh, 104px); }
   .castor h1 { font-size: clamp(28px, 2.7vw, 38px); }
   .castor nav { gap: 30px; }
   .castor nav span { position: static; clip-path: none; width: auto; height: auto; }
@@ -693,7 +685,12 @@ body.castor {
   .castor .hint { font-size: 16px; padding: clamp(8px, 1.65dvh, 16px) 0; }
 }
 @media (min-width: 820px) and (max-height: 665px) {
-  .castor header { min-height: 58px; }
+  .castor .masthead { min-height: 58px; }
   .castor .objective { margin: 4px 0 10px; }
   .castor .resources, .castor .hint, .castor .verdict { padding-block: 6px; }
+}
+/* A phone on its side, with the notch taking space at both ends. */
+@media (min-width: 820px) and (max-width: 960px) and (max-height: 500px) {
+  .castor h1 { font-size: 21px; }
+  .castor nav { gap: 16px; }
 }

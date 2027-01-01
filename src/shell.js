@@ -1,19 +1,20 @@
 import './style.css';
-const app=document.querySelector('#app'), dialog=document.querySelector('#dialog');
+const app=document.querySelector('#app'), main=app.querySelector('main'), dialog=document.querySelector('#dialog');
 export const button=(id,label,opts={}) => '<button type="button" data-do="'+id+'" class="'+(opts.cls||'')+'" '+(opts.disabled?'disabled ':'')+(opts.pressed==null?'':'aria-pressed="'+opts.pressed+'"')+'>'+label+'</button>';
 export const stat=(label,value) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
 export const coord=(r,c) => String.fromCharCode(65+c)+(r+1);
 export const tile=(type,label='') => '<i aria-hidden="true" class="piece '+type+'">'+label+'</i>';
 export const key=(type,name) => '<span>'+tile(type)+name+'</span>';
 export function shell({id,title,section,stats,board,legend,tools,message,actions}) {
-  render('<header><div class="identity"><span class="mark" aria-hidden="true"><i></i><b></b></span><h1>'+title+'</h1></div>'+button('help','Guide',{cls:'guide'})+'</header>'+
+  render('<div class="masthead"><div class="identity"><span class="mark" aria-hidden="true"><i></i><b></b></span><h1>'+title+'</h1></div>'+button('help','Guide',{cls:'guide'})+'</div>',
     '<dl class="stats">'+stats+'</dl><section class="arena"><div class="boardbar">'+section+'</div><div class="surface">'+board+'</div><div class="legend">'+legend+'</div></section>'+
     '<section class="control">'+tools+'<div class="message" role="status">'+message+'</div><div class="actions">'+actions+'</div></section>');
 }
 
-export function render(html) {
+export function render(header,html) {
   const focus=app.contains(document.activeElement)?document.activeElement.dataset.do:null;
-  app.innerHTML=html;
+  app.querySelector('header').innerHTML=header;
+  main.innerHTML=html;
   if (focus) app.querySelector('[data-do="'+CSS.escape(focus)+'"]:not(:disabled)')?.focus({preventScroll:true});
 }
 export function modal(title,html,footer=button('close','Back to game',{cls:'primary'})) {
@@ -51,5 +52,5 @@ export const endCopy=s=>'<strong>'+(s.status==='won'?'Victory':'Defeat')+'</stro
 
 // Keep iOS edge drags on the board from scrolling the page; guides may scroll.
 document.addEventListener('touchmove', event => {
-  if (!dialog.open && app.scrollHeight <= app.clientHeight && event.touches.length === 1 && event.cancelable) event.preventDefault();
+  if (!dialog.open && main.scrollHeight <= main.clientHeight && event.touches.length === 1 && event.cancelable) event.preventDefault();
 }, {passive:false});

@@ -92,8 +92,8 @@
 /* Select a pair and see their mandates together before replacing a save. */
 .castor dialog:has(.assignment), .castor dialog:has(.routes) {
   width: min(95vw, 580px);
-  max-width: calc(100vw - 14px);
-  max-height: 96dvh;
+  max-width: calc(100% - var(--l) - var(--r) - 14px);
+  max-height: min(96dvh, 100% - var(--top) - var(--b) - 14px);
   padding: clamp(14px, 3dvh, 25px) clamp(12px, 3vw, 25px);
 }
 .castor .province { display: none; }
@@ -108,7 +108,7 @@
 .castor .exercise ol { font-weight: 650; font-size: 16px; padding-left: 1.5em; }
 .castor .exercise p:first-of-type { margin-top: 0; }
 .castor .mandate, .castor .decree { display: flex; align-items: center; gap: 12px; margin: 12px 0; line-height: 1.25; }
-.castor dialog:has(.decree) { width: min(95vw, 510px); max-height: 95dvh; }
+.castor dialog:has(.decree) { width: min(95vw, 510px); max-height: min(95dvh, 100% - var(--top) - var(--b) - 14px); }
 .castor .decree { border-block: 1px solid var(--line); padding: 8px 0; font-size: 16px; }
 .castor .decree b { display: block; font: 700 16px var(--display); margin-bottom: 3px; color: var(--accent); }
 .castor .decree .scroll { width: 66px; }
@@ -260,24 +260,24 @@
   .castor .route-report p { font-size: 12px; }
   .castor .route-report .road { font-size: 13px; }
 }
-@container handset (min-width: 375px) and (max-height: 870px) {
-  .castor #app > .campaign:has(.tablet) { --gap: 5px; }
+@container handset (min-width: 402px) and (max-height: 823px) {
+  .castor #app .campaign:has(.tablet) { --gap: 5px; }
   .castor .campaign:has(.tablet) .leaf .portrait { width: 42px; }
   .castor .campaign:has(.tablet) .resources { padding-block: 4px; }
   .castor .campaign:has(.tablet) .hint { padding-block: 3px; }
 }
-@container handset (max-height: 805px) {
+@container handset (max-height: 758px) {
   .castor .leaf { padding-block: 8px; }
   .castor .orders .tablet { margin-top: 6px; }
   .castor .address { padding: 4px 0; }
 }
-@container handset (max-height: 680px) {
+@container handset (max-height: 633px) {
   .castor .leaf .portrait { width: 32px; }
   .castor .leaf { padding-block: 7px; }
   .castor .address .intention { font-size: 13px; }
   .castor .citation { padding-block: 8px; }
 }
-@container handset (max-height: 620px) {
+@container handset (max-height: 573px) {
   .castor .orders .tablet { margin-top: 4px; }
   .castor .address { padding-block: 2px; }
   .castor .address h3 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
