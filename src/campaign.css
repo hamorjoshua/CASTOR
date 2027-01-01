@@ -444,7 +444,6 @@ body.castor {
   font-weight: 600;
 }
 .castor .verdict.danger { color: #8e2319; }
-.castor .result { display: flex; align-items: center; gap: 1em; padding-block: 16px; }
 .castor .result h3 span { text-transform: none; }
 .castor .choices, .castor .seal { gap: 10px; }
 .castor .choices button, .castor .seal button {
@@ -531,7 +530,7 @@ body.castor {
 .castor .candidate .epithet { display: block; color: var(--quiet); font-size: 14px; font-weight: 600; margin: 2px 0 4px; }
 .castor .candidate .description { display: block; font-size: 15px; }
 .castor dialog .replace { margin-bottom: 0; font-size: 14px; color: var(--accent); }
-.castor .candidates ~ .dialog-actions .primary { flex: 1.8; }
+.castor .classic-options ~ .dialog-actions .primary { flex: 1.8; }
 .castor #game-update { top: var(--top); bottom: auto; right: var(--margin); }
 @media (hover: hover) {
   .castor button:enabled:hover { filter: brightness(1.08); }
@@ -582,7 +581,7 @@ body.castor {
   .castor .candidate .description { font-size: 14px; }
   .castor .candidate .epithet { font-size: 13px; margin: 1px 0 2px; }
   .castor .candidate input { width: 16px; height: 16px; }
-  .castor .candidates ~ .dialog-actions { margin-top: 12px; }
+  .castor .classic-options ~ .dialog-actions { margin-top: 12px; }
 }
 @media (max-width: 359px) {
   .castor h1::before { display: none; }

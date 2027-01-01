@@ -20,6 +20,8 @@ export function solve({rules = engine, start = rules.initialState(), actions = c
   let frontier = [{state: start, line: [], id: 0}];
   let winningStates = 0, earliestWinDay = null, winningLine = null;
   const winsByDay = {};
+  // A day-five victory is legitimate but does not exercise the new command.
+  const afterTransfer = {winningStates: 0, earliestWinDay: null, winningLine: null};
 
   // Breadth first gives the shortest line for each state. Actions within a
   // day vary, so the first win we encounter need not be the earliest day.
@@ -32,6 +34,13 @@ export function solve({rules = engine, start = rules.initialState(), actions = c
         if (earliestWinDay === null || state.turn < earliestWinDay) {
           earliestWinDay = state.turn;
           winningLine = line;
+        }
+        if (start.successor && state.turn > engine.transferDay) {
+          afterTransfer.winningStates++;
+          if (afterTransfer.earliestWinDay === null || state.turn < afterTransfer.earliestWinDay) {
+            afterTransfer.earliestWinDay = state.turn;
+            afterTransfer.winningLine = line;
+          }
         }
         continue;
       }
@@ -59,6 +68,7 @@ export function solve({rules = engine, start = rules.initialState(), actions = c
     winningStates,
     earliestWinDay,
     winsByDay,
-    winningLine
+    winningLine,
+    ...(start.successor ? {afterTransfer} : {})
   };
 }

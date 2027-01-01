@@ -1,19 +1,40 @@
-import {initialState, legal, simulateAction} from './engine.js';
+import {initialState, legal, simulateAction, validAppointment} from './engine.js';
 import {dispatches, validArmy} from './campaign.js';
+import {regions} from './geography.js';
+
+export function campaignKey({region, personality, successor}) {
+  return region + '/' + personality + (successor ? '/' + successor : '');
+}
+
+export function validRecord(key, day) {
+  const [region, first, successor, ...extra] = key.split('/');
+  return !extra.length && regions.includes(region) && validAppointment(first, successor) &&
+    Number.isInteger(day) && day > 0 && day <= 11;
+}
 
 // A best day is a local record only. It never changes the next army.
 export function recordVictory(records, army) {
   if (army.status !== 'won') return records;
-  const key = army.region + '/' + army.personality;
+  const key = campaignKey(army);
   if (records[key] <= army.turn) return records;
   return {...records, [key]: army.turn};
 }
 
-// Only sealed drafts enter the record. A same-square order can only be a
-// garrison. The handover is a single decision, including the whole response.
-export function seal(campaign, draft, forecast) {
-  const actions = draft.slice(1).map((s, i) => s.p === draft[i].p
+// A same-square order can only be a garrison.
+function draftActions(draft) {
+  return draft.slice(1).map((s, i) => s.p === draft[i].p
     ? {type: 'lock', to: s.lock} : {type: 'step', to: s.p});
+}
+
+// A day-five draft can be inspected, reloaded and undone. Only confirmation
+// writes a terminal order, or passes command and appends to the journal.
+export function checkpoint(campaign, draft) {
+  const live = draft.at(-1).status === 'playing' ? draft : draft.slice(0, -1);
+  return {...campaign, checkpoint: draftActions(live)};
+}
+
+export function seal(campaign, draft, forecast) {
+  const actions = draftActions(draft);
   if (forecast) actions.push({type: 'end'});
   const next = {
     army: forecast?.state ?? draft.at(-1),
@@ -43,8 +64,9 @@ export function restoreDraft(campaign) {
 
 export function recordedStates({army, orders, anchor}) {
   if (!Array.isArray(orders) || !orders.length) return null;
-  const start = anchor ?? initialState(army.personality, army.region);
-  if (!validArmy(start) || start.region !== army.region || start.personality !== army.personality) return null;
+  if (!validArmy(army)) return null;
+  const start = anchor ?? initialState(army.personality, army.region, army.successor);
+  if (!validArmy(start) || campaignKey(start) !== campaignKey(army)) return null;
   const states = trace(start, orders);
   if (!states) return null;
   const last = states.at(-1);

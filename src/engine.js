@@ -3,13 +3,35 @@ import {geography, heartland, regions} from './geography.js';
 // Retain the original board exports for callers studying the Heartland.
 export const {towns: goals, depots: chargers, camps: corners, mountains: walls} = geography();
 export const original = 'glory';
+export const transferDay = 6;
 
-export function initialState(personality = original, region = heartland) {
+// The appointments never change. A live position describes the player's
+// draft, so the next order of march belongs to the following day. A terminal
+// position instead names the consul who actually held office at the time.
+export function commander(s, day = s.status === 'playing' ? s.turn + 1 : s.turn) {
+  return s.successor && day >= transferDay ? s.successor : s.personality ?? original;
+}
+export const isTransfer = s => !!s.successor && s.status === 'playing' && s.turn + 1 === transferDay;
+
+export function validAppointment(first, successor) {
+  return personalities.includes(first) &&
+    (successor === undefined || (personalities.includes(successor) && successor !== first));
+}
+
+// A counterfactual uses the same army, including any current garrison.
+export function retain({successor, ...army}) {
+  return army;
+}
+
+export function initialState(personality = original, region = heartland, successor) {
   if (!personalities.includes(personality)) throw new RangeError('Unknown co-consul');
+  if (!validAppointment(personality, successor)) throw new RangeError('Choose a different successor');
   if (!regions.includes(region)) throw new RangeError('Unknown region');
   const {towns, camps} = geography({region});
   // Start of turn one includes its +2 recharge.
-  return {turn:1, p:12, energy:4, score:0, hp:6, goals:[...towns], scars:[...camps], cd:[0,0,0,0], lock:null, status:'playing', note:'', personality, region};
+  const s = {turn:1, p:12, energy:4, score:0, hp:6, goals:[...towns], scars:[...camps], cd:[0,0,0,0], lock:null, status:'playing', note:'', personality, region};
+  if (successor) s.successor = successor;
+  return s;
 }
 export function neighbors(p, s) {
   return geography(s).roads[p];
@@ -132,7 +154,7 @@ export function forecast(state) {
   supplies.forage = s.energy < 6 ? 1 : 0;
   s.energy += supplies.forage;
 
-  let choose = policies[s.personality ?? original];
+  let choose = policies[commander(state)];
   while (choose && s.energy) {
     const plan = choose(s, state.energy) ?? {target: s.p, motive: 'blocked', route: []};
     aims.push({target: plan.target, motive: plan.motive});

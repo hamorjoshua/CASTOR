@@ -1,4 +1,4 @@
-import {original} from './engine.js';
+import {commander} from './engine.js';
 
 export const consuls = {
   glory: {
@@ -27,4 +27,4 @@ export const consuls = {
   }
 };
 
-export const colleague = s => consuls[s.personality ?? original];
+export const colleague = s => consuls[commander(s)];

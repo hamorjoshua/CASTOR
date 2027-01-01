@@ -145,12 +145,9 @@ export function map(s, mode, path, aims = []) {
 }
 
 // Animate only the recorded path. The engine has already committed the result.
-export async function march(start, path) {
+export async function march(start, path, signal, transferring = false) {
   const stageMs = 200;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // Show the co-consul in command briefly, with the standard still.
-    return new Promise(resolve => setTimeout(resolve, 3 * stageMs));
-  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const standard = document.querySelector('.standard');
   const [x0, y0] = xy(start);
   const frames = [start, ...path].map(p => {
@@ -160,5 +157,9 @@ export async function march(start, path) {
   if (!path.length) frames.push(frames[0]);
   frames.unshift(frames[0]);
   frames.push(frames.at(-1));
-  await standard.animate(frames, {duration: (frames.length - 1) * stageMs, fill: 'forwards'}).finished;
+  const duration = Math.max(transferring ? 1200 : 600, reduced ? 0 : (frames.length - 1) * stageMs);
+  // A still interval respects reduced motion and is interruptible as well.
+  const animation = standard.animate(reduced ? [{}, {}] : frames, {duration, fill: 'forwards'});
+  signal.addEventListener('abort', () => animation.finish(), {once: true});
+  await animation.finished;
 }
