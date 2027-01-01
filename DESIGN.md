@@ -69,7 +69,7 @@ Plain JavaScript, Vite, installable offline PWA, portrait mobile. No framework.
 | `src/main.js` | Board rendering, input, the forecast path, save/load (`localStorage` key `castor.run`) |
 | `src/shell.js` | Shared page shell (header, stats, dialogs, buttons, save helpers). The same shell is used by sibling prototypes via `body` class |
 | `src/style.css` | Shared styles; `body.castor` holds this game's palette |
-| `src/pwa.js`, `vite.config.js`, `public/` | Offline service worker, manifest, icons |
+| `src/frame/`, `vite.config.js`, `public/` | The shared app frame (installing, offline play, updates, iPhone screen fit), its settings, and the icons. See [`src/frame/README.md`](src/frame/README.md) |
 | `test/game.test.js` | Rules tests (`npm test`, Node's built-in runner) |
 | `.github/workflows/deploy.yml` | Builds, tests and publishes to GitHub Pages on push to `main` |
 

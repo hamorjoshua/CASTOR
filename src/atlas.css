@@ -27,8 +27,8 @@
 .castor .fields span.square { display: grid; place-items: center; }
 .castor dialog:has(.charts), .castor dialog:has(.hearing) {
   width: min(95vw, 820px);
-  max-width: calc(100vw - 14px);
-  max-height: 96dvh;
+  max-width: calc(100% - var(--l) - var(--r) - 14px);
+  max-height: min(96dvh, 100% - var(--top) - var(--b) - 14px);
   padding: clamp(14px, 3dvh, 25px) clamp(12px, 3vw, 25px);
 }
 /* The same landscape opens each briefing and its corresponding chart. */

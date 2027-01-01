@@ -15,7 +15,7 @@ After a confirmed defeat, open **Military inquiry**. **Last chance** identifies 
 
 ## Local development
 
-Use Node.js 22.12+ on the 22.x line, or Node.js 24+.
+Use Node.js 22.18 or later.
 
 - `npm ci` installs the locked dependencies.
 - `npm run dev` starts Vite.
